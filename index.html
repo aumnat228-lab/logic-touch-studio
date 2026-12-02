@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic × GarageBand Touch Studio — Undo 1 Step</title>
+  <title>Logic × GarageBand Studio — Stereo Center Vocal Cut</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #0c0f16; color: #f8fafc; }
@@ -18,6 +18,7 @@
       background: #232a3b; color: #f8fafc; border: 1px solid #3c4761;
       border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer; display: inline-block;
     }
+    button:hover, label.btn-file:hover { filter: brightness(1.12); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; }
     button.play.playing { background: #22c55e; box-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
@@ -192,6 +193,16 @@
     .phat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
     .phat-card { background: #171d2a; border: 1px solid #303b52; border-radius: 9px; padding: 10px; }
     input[type="range"] { width: 100%; accent-color: #fb923c; }
+
+    @media (min-width: 768px) {
+      .panel { max-width: 1180px; margin: 0 auto; padding: 12px; }
+      .ruler { grid-template-columns: 132px repeat(16, 44px); font-size: 11px; }
+      .t-lane { grid-template-columns: 132px repeat(16, 44px); }
+      .lane-hdr { height: 42px; font-size: 11px; padding: 0 8px; }
+      .clip-cell { width: 44px; height: 42px; font-size: 11px; }
+      .bottom-keys { height: 92px; gap: 5px; }
+      .m-key { font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -217,7 +228,7 @@
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>LOGIC × GARAGEBAND STUDIO • มีปุ่มย้อนกลับ 1 ครั้งเวลากดผิด</strong>
+      <strong>LOGIC × GARAGEBAND STUDIO • ตัดเสียงกลาง L-R + EQ (Space = Play/Stop, Z = ย้อนกลับ)</strong>
       <div class="row">
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
         <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
@@ -310,7 +321,7 @@
     <div class="vocalcut-box">
       <div class="vocalcut-row">
         <div>
-          <strong>✂️ ตัดเสียงร้อง (Vocal Cut)</strong>
+          <strong>✂️ ตัดเสียงร้อง (Stereo Center L-R + Vocal EQ)</strong>
           <span id="vcQuickStatus" style="color:#94a3b8; margin-left:6px;">ปิดอยู่</span>
         </div>
         <button class="js-vc-toggle-btn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
@@ -322,7 +333,7 @@
             oninput="syncVocalFreq(this.value);" />
         </div>
         <div class="vc-mini-card">
-          <div>ระดับการตัด: <strong id="vcDepthValInline" style="color:#fbbf24;">80%</strong></div>
+          <div>ระดับการตัด (L-R + EQ): <strong id="vcDepthValInline" style="color:#fbbf24;">80%</strong></div>
           <input class="js-vc-depth" type="range" min="0" max="100" step="5" value="80"
             oninput="syncVocalDepth(this.value);" />
         </div>
@@ -350,9 +361,9 @@
     <div class="vocalcut-box">
       <div class="vocalcut-row">
         <div>
-          <strong style="font-size:13px;">✂️ เมนูตัดเสียงร้อง (Vocal Cut / Center & Band Reducer)</strong>
+          <strong style="font-size:13px;">✂️ เมนูตัดเสียงร้อง (Stereo Center Cancel L-R + Vocal Band)</strong>
           <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
-            ลดย่านความถี่กลางของเสียงร้องในไฟล์ MP3/WAV ที่โหลดไว้ เพื่อทำบีทคาราโอเกะ/บีทเปล่าคร่าวๆ
+            หักล้างสัญญาณกึ่งกลางสเตอริโอ (L - R) ร่วมกับ EQ ย่านเสียงร้อง เพื่อลดเสียงร้องตรงกลางของไฟล์ MP3/WAV
           </div>
         </div>
         <button class="js-vc-toggle-btn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
@@ -500,6 +511,8 @@
     let continuousVocalNotch = null;
     let continuousLowEq = null;
     let continuousHighEq = null;
+    let vcWetGain = null;
+    let vcDryGain = null;
     let audioTrackVol = 0.85;
 
     let dragMode = "paint";
@@ -618,6 +631,18 @@
       }
     });
 
+    window.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (timer) stopPlayback();
+        else startPlayback();
+      } else if ((e.key === "z" || e.key === "Z") && !e.ctrlKey && !e.metaKey) {
+        undoLastChange();
+      }
+    });
+
     function handleCellTapOrDrag(laneIdx, sIdx, isInitialDown) {
       selectedLaneIdx = laneIdx;
       editTrackSelect.value = laneIdx;
@@ -678,9 +703,18 @@
     function refreshLiveAudioEq() {
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
+      const activeCut = vocalCutEnabled ? vcDepth : 0;
+
+      if (vcDryGain) {
+        vcDryGain.gain.setTargetAtTime(Math.max(0.0001, 1 - activeCut * 0.85), now, 0.02);
+      }
+      if (vcWetGain) {
+        vcWetGain.gain.setTargetAtTime(Math.max(0.0001, activeCut * 1.15), now, 0.02);
+      }
       if (continuousVocalNotch) {
         continuousVocalNotch.frequency.setTargetAtTime(vcFreq, now, 0.02);
-        continuousVocalNotch.gain.setTargetAtTime(vocalCutEnabled ? -(vcDepth * 24) : 0, now, 0.02);
+        continuousVocalNotch.Q.setTargetAtTime(1.1, now, 0.02);
+        continuousVocalNotch.gain.setTargetAtTime(-(activeCut * 26), now, 0.02);
       }
       if (continuousLowEq) {
         continuousLowEq.frequency.setTargetAtTime(lowFreq, now, 0.02);
@@ -698,20 +732,33 @@
       if (!importedBuffer) return;
       ensureAudio();
       const now = audioCtx.currentTime;
+      const activeCut = vocalCutEnabled ? vcDepth : 0;
 
       const src = audioCtx.createBufferSource();
+      src.buffer = importedBuffer;
+      src.loop = true;
+
+      // เส้นทาง Dry (สเตอริโอปกติ)
+      const dryGain = audioCtx.createGain();
+      dryGain.gain.setValueAtTime(Math.max(0.0001, 1 - activeCut * 0.85), now);
+
+      // เส้นทางหักล้างเสียงกลางสเตอริโอ (L - R) แบบเดียวกับ Phase/Center Cancel
+      const splitter = audioCtx.createChannelSplitter(2);
+      const merger = audioCtx.createChannelMerger(2);
+      const invRight = audioCtx.createGain();
+      invRight.gain.setValueAtTime(-1, now);
+      const wetGain = audioCtx.createGain();
+      wetGain.gain.setValueAtTime(Math.max(0.0001, activeCut * 1.15), now);
+
       const vocalNotch = audioCtx.createBiquadFilter();
       const lowEq = audioCtx.createBiquadFilter();
       const highEq = audioCtx.createBiquadFilter();
       const gain = audioCtx.createGain();
 
-      src.buffer = importedBuffer;
-      src.loop = true;
-
       vocalNotch.type = "peaking";
       vocalNotch.frequency.setValueAtTime(vcFreq, now);
-      vocalNotch.Q.setValueAtTime(1.4, now);
-      vocalNotch.gain.setValueAtTime(vocalCutEnabled ? -(vcDepth * 24) : 0, now);
+      vocalNotch.Q.setValueAtTime(1.1, now);
+      vocalNotch.gain.setValueAtTime(-(activeCut * 26), now);
 
       lowEq.type = "lowshelf";
       lowEq.frequency.setValueAtTime(lowFreq, now);
@@ -725,7 +772,22 @@
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(Math.max(0.001, audioTrackVol * 0.85), now + 0.03);
 
-      src.connect(vocalNotch);
+      // เชื่อม Dry
+      src.connect(dryGain);
+      dryGain.connect(vocalNotch);
+
+      // เชื่อม L - R (Center Cancel) ถ้าไฟล์มีอย่างน้อย 2 แชนแนล
+      if (importedBuffer.numberOfChannels >= 2) {
+        src.connect(splitter);
+        splitter.connect(merger, 0, 0);
+        splitter.connect(merger, 0, 1);
+        splitter.connect(invRight, 1);
+        invRight.connect(merger, 0, 0);
+        invRight.connect(merger, 0, 1);
+        merger.connect(wetGain);
+        wetGain.connect(vocalNotch);
+      }
+
       vocalNotch.connect(lowEq);
       lowEq.connect(highEq);
       highEq.connect(gain);
@@ -737,6 +799,8 @@
       continuousVocalNotch = vocalNotch;
       continuousLowEq = lowEq;
       continuousHighEq = highEq;
+      vcDryGain = dryGain;
+      vcWetGain = wetGain;
     }
 
     function stopContinuousAudio() {
@@ -748,16 +812,18 @@
       continuousVocalNotch = null;
       continuousLowEq = null;
       continuousHighEq = null;
+      vcDryGain = null;
+      vcWetGain = null;
     }
 
     function updateVocalCutUi() {
       document.querySelectorAll(".js-vc-toggle-btn").forEach(btn => {
-        btn.textContent = vocalCutEnabled ? "เปิดอยู่: กำลังตัดเสียงร้อง" : "เปิดโหมดตัดเสียงร้อง";
+        btn.textContent = vocalCutEnabled ? "เปิดอยู่: กำลังตัดเสียงร้อง (L-R)" : "เปิดโหมดตัดเสียงร้อง";
         btn.classList.toggle("vc-on", vocalCutEnabled);
       });
       const quickLbl = document.getElementById("vcQuickStatus");
       if (quickLbl) {
-        quickLbl.textContent = vocalCutEnabled ? "กำลังตัดเสียงร้องอยู่" : "ปิดอยู่";
+        quickLbl.textContent = vocalCutEnabled ? "กำลังตัดเสียงกลาง L-R + EQ" : "ปิดอยู่";
         quickLbl.style.color = vocalCutEnabled ? "#34d399" : "#94a3b8";
       }
     }
@@ -1272,4 +1338,4 @@
     updateUndoUi();
   </script>
 </body>
-  </html>
+          </html>
