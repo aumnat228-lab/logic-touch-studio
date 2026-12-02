@@ -3,96 +3,111 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic Touch Studio + Arrange Timeline</title>
+  <title>Logic Touch Studio — Timeline + Tube EQ</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { margin: 0; background: #0b0d12; color: #f3f4f6; }
+    body { margin: 0; background: #090b10; color: #f3f4f6; }
 
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #161922; padding: 8px 10px; border-bottom: 1px solid #2a2f3d; flex-wrap: wrap;
+      background: #141821; padding: 7px 9px; border-bottom: 1px solid #272e3f; flex-wrap: wrap;
     }
     .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     button {
-      background: #252a37; color: #fff; border: 1px solid #3c4457;
-      border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer;
+      background: #232938; color: #fff; border: 1px solid #394257;
+      border-radius: 6px; padding: 5px 8px; font-size: 11px; cursor: pointer;
     }
     button.play { background: #16a34a; border-color: #22c55e; font-weight: 700; }
     button.tab.active { background: #2563eb; border-color: #60a5fa; font-weight: 700; }
     .lcd {
-      background: #080a0e; border: 1px solid #2b3242; border-radius: 7px;
-      padding: 5px 9px; font-size: 11px; color: #93c5fd;
+      background: #07090d; border: 1px solid #2a3244; border-radius: 6px;
+      padding: 4px 8px; font-size: 11px; color: #93c5fd;
     }
 
-    .panel { display: none; padding: 10px; }
+    .panel { display: none; padding: 8px; }
     .panel.active { display: block; }
 
-    /* Arrange / ที่วางเพลง (16 Steps x 4 Tracks) */
-    .arr-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
-    .track-scroll { overflow-x: auto; padding-bottom: 6px; }
-    .track-row {
-      display: grid; grid-template-columns: 76px repeat(16, 28px); gap: 3px;
-      align-items: center; margin-bottom: 5px; width: max-content;
+    /* ไทม์ไลน์ที่วางเพลงแนวนอน */
+    .proj-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #121620; border: 1px solid #252d3f; border-radius: 8px;
+      padding: 6px 10px; margin-bottom: 8px; font-size: 12px; gap: 8px; flex-wrap: wrap;
     }
-    .track-lbl {
-      font-size: 11px; font-weight: 700; padding: 5px 6px; border-radius: 6px;
-      background: #1b202c; border: 1px solid #31394b; white-space: nowrap;
+    .timeline-box {
+      background: #151922; border: 1px solid #262e40; border-radius: 8px;
+      padding: 6px; overflow-x: auto;
     }
-    .cell-btn {
-      width: 28px; height: 30px; padding: 0; border-radius: 5px; font-size: 10px;
-      background: #171b24; border: 1px solid #2d3546; color: #64748b;
+    .ruler {
+      display: grid; grid-template-columns: 92px repeat(16, 28px); gap: 2px;
+      font-size: 10px; color: #94a3b8; margin-bottom: 4px; width: max-content;
     }
-    .cell-btn.on.t-drum { background: #16a34a; border-color: #4ade80; color: #fff; }
-    .cell-btn.on.t-bass { background: #d97706; border-color: #fbbf24; color: #fff; }
-    .cell-btn.on.t-chord { background: #2563eb; border-color: #60a5fa; color: #fff; }
-    .cell-btn.on.t-lead { background: #9333ea; border-color: #c084fc; color: #fff; }
-    .cell-btn.cur { outline: 2px solid #f8fafc; z-index: 1; }
+    .t-lane {
+      display: grid; grid-template-columns: 92px repeat(16, 28px); gap: 2px;
+      align-items: center; margin-bottom: 4px; width: max-content;
+    }
+    .lane-hdr {
+      height: 30px; border-radius: 5px; background: #1e2433; border: 1px solid #323b50;
+      display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 10px; font-weight: 700;
+    }
+    .r-badge {
+      background: #334155; color: #f8fafc; border-radius: 3px; padding: 1px 4px; font-size: 9px;
+    }
+    .r-badge.armed { background: #dc2626; }
+    .clip-cell {
+      width: 28px; height: 30px; padding: 0; border-radius: 4px; font-size: 9px;
+      background: #10141c; border: 1px solid #232b3b; color: transparent;
+    }
+    .clip-cell.on.c-pink { background: #d946ef; border-color: #f5d0fe; color: #fff; font-weight: 700; }
+    .clip-cell.on.c-orange { background: #f97316; border-color: #fdba74; color: #111; font-weight: 700; }
+    .clip-cell.on.c-lime { background: #a3e635; border-color: #d9f99d; color: #111; font-weight: 700; }
+    .clip-cell.cur { outline: 2px solid #ffffff; z-index: 2; }
 
-    .mixer-mini {
-      margin-top: 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    /* คีย์บอร์ดเปียโนด้านล่าง */
+    .bottom-keys {
+      margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 72px;
     }
-    .m-card {
-      background: #151923; border: 1px solid #2a3142; border-radius: 8px; padding: 7px; font-size: 11px;
+    .m-key {
+      background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8;
+      border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 5px; font-size: 10px; font-weight: 700;
     }
-    .m-btns { display: flex; gap: 4px; margin: 5px 0; }
-    .m-btns button { padding: 3px 7px; font-size: 10px; }
-    .m-btns .mute.on { background: #dc2626; border-color: #f87171; }
-    .m-btns .solo.on { background: #eab308; color: #111; border-color: #fde047; font-weight: 700; }
+    .m-key:active, .m-key.hit { background: #93c5fd; }
 
-    /* Chords & Keys */
-    .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
+    /* Tube EQ Panel (ตามภาพ 1000019352.jpg) */
+    .tube-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      background: #141923; border: 1px solid #283144; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+    }
+    .tube-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px;
+    }
+    .eq-card {
+      background: #151a24; border: 1px solid #2b3447; border-radius: 9px; padding: 9px;
+    }
+    .eq-val { color: #fbbf24; font-weight: 700; margin: 3px 0; }
+
+    /* แท็บคอร์ด กลอง Remix Phat */
+    .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
     .chord-pad {
       background: #222734; border: 1px solid #3c4559; border-radius: 7px;
-      padding: 11px 4px; text-align: center; font-size: 12px; font-weight: 700;
+      padding: 10px 4px; text-align: center; font-size: 12px; font-weight: 700;
     }
     .chord-pad.minor { background: #1c2230; color: #cbd5e1; }
     .chord-pad:active, .chord-pad.hit { background: #2563eb; color: #fff; }
-    .piano-keys { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; height: 110px; }
-    .white-key {
-      background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8;
-      border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center;
-      padding-bottom: 8px; font-weight: 700; font-size: 12px;
-    }
-    .white-key:active, .white-key.hit { background: #93c5fd; }
 
-    /* Drum Pads */
     .drum-layout { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
     .vel-box { background: #171b24; border: 1px solid #2f3748; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 10px; }
     .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-    .drum-pad {
-      border-radius: 9px; padding: 15px 6px; text-align: center;
-      font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2);
-    }
+    .drum-pad { border-radius: 9px; padding: 15px 6px; text-align: center; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); }
     .drum-pad:active, .drum-pad.hit { filter: brightness(1.35); }
     .p-pink { background: #a21caf; }
     .p-blue { background: #0284c7; }
     .p-amber { background: #d97706; }
     .p-teal { background: #0d9488; }
 
-    /* Remix FX & Phat FX */
     .remix-wrap { display: grid; grid-template-columns: 1fr 105px; gap: 10px; }
     .xy-pad {
-      height: 185px; background: linear-gradient(135deg, #581c87, #86198f);
+      height: 180px; background: linear-gradient(135deg, #581c87, #86198f);
       border: 2px solid #d946ef; border-radius: 12px; position: relative;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
@@ -116,42 +131,94 @@
     <div class="row">
       <button id="playBtn" class="play">▶ Play</button>
       <button id="stopBtn">■ Stop</button>
-      <button class="tab active" onclick="switchTab('arrange', this)">🎼 ที่วางเพลง</button>
-      <button class="tab" onclick="switchTab('keys', this)">🎹 คอร์ด/คีย์</button>
+      <button class="tab active" onclick="switchTab('arrange', this)">🎼 แทร็ก/วางเพลง</button>
+      <button class="tab" onclick="switchTab('tube', this)">🎚️ Tube EQ</button>
+      <button class="tab" onclick="switchTab('keys', this)">🎹 คอร์ด</button>
       <button class="tab" onclick="switchTab('drums', this)">🥁 แพดกลอง</button>
       <button class="tab" onclick="switchTab('remix', this)">🎛️ Remix FX</button>
       <button class="tab" onclick="switchTab('phat', this)">🔥 Phat FX</button>
     </div>
-    <div class="lcd" id="lcd">Bar 1 | 140 BPM | Step 1/16</div>
+    <div class="lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
   </div>
 
-  <!-- TAB 1: ที่วางเพลง (16 Steps x 4 Tracks + Mixer) -->
+  <!-- TAB 1: แทร็ก + ไทม์ไลน์วางเพลง -->
   <div id="tab-arrange" class="panel active">
-    <div class="arr-head">
-      <strong style="font-size:12px;">ที่วางเพลง / วางบล็อกจังหวะ-โน้ต (แตะช่องเพื่อวาง/ลบ)</strong>
+    <div class="proj-banner">
+      <strong>Lil Baby Type Beat • SONGSTA... & LEAD</strong>
       <div class="row">
-        <button onclick="presetGroove('basic')">แพทเทิร์นพื้นฐาน</button>
-        <button onclick="presetGroove('clear')">ล้างทั้งหมด</button>
+        <button onclick="loadBeatPreset('songsta')">แพทเทิร์นแทร็ก</button>
+        <button onclick="loadBeatPreset('clear')">ล้างบล็อก</button>
       </div>
     </div>
 
-    <div class="track-scroll">
-      <div id="arrangeGrid"></div>
+    <div class="timeline-box">
+      <div class="ruler" id="ruler"></div>
+      <div id="lanes"></div>
     </div>
 
-    <div class="mixer-mini" id="mixerMini"></div>
+    <div class="bottom-keys" id="bottomKeys"></div>
   </div>
 
-  <!-- TAB 2: Chord Strips + Piano -->
+  <!-- TAB 2: TUBE EQ (Program EQ + Silky Tube Output) -->
+  <div id="tab-tube" class="panel">
+    <div class="tube-head">
+      <div>
+        <strong style="font-size:13px;">TUBE EQ — Vintage Tone Shaping</strong>
+        <div style="font-size:10px; color:#94a3b8;">Program EQ • User Default</div>
+      </div>
+      <div class="row">
+        <span style="font-size:11px; color:#cbd5e1;">Output Mode:</span>
+        <button id="outModeBtn" onclick="toggleOutputMode()">Silky (Tube EQ)</button>
+      </div>
+    </div>
+
+    <div class="tube-grid">
+      <div class="eq-card">
+        <div>Low Boost</div>
+        <div class="eq-val" id="lowBoostVal">2.5</div>
+        <input type="range" min="-6" max="12" step="0.1" value="2.5"
+          oninput="lowBoost = Number(this.value); document.getElementById('lowBoostVal').textContent = lowBoost.toFixed(1);" />
+      </div>
+      <div class="eq-card">
+        <div>Low Atten</div>
+        <div class="eq-val" id="lowAttenVal">2.9</div>
+        <input type="range" min="0" max="10" step="0.1" value="2.9"
+          oninput="lowAtten = Number(this.value); document.getElementById('lowAttenVal').textContent = lowAtten.toFixed(1);" />
+      </div>
+      <div class="eq-card">
+        <div>High Boost</div>
+        <div class="eq-val" id="highBoostVal">6.2</div>
+        <input type="range" min="-6" max="12" step="0.1" value="6.2"
+          oninput="highBoost = Number(this.value); document.getElementById('highBoostVal').textContent = highBoost.toFixed(1);" />
+      </div>
+      <div class="eq-card">
+        <div>High Bandwidth</div>
+        <div class="eq-val" id="highBwVal">0.5</div>
+        <input type="range" min="0.1" max="2.0" step="0.1" value="0.5"
+          oninput="highBw = Number(this.value); document.getElementById('highBwVal').textContent = highBw.toFixed(1);" />
+      </div>
+      <div class="eq-card">
+        <div>Low Freq</div>
+        <div class="eq-val" id="lowFreqVal">94.0 Hz</div>
+        <input type="range" min="30" max="300" step="0.5" value="94"
+          oninput="lowFreq = Number(this.value); document.getElementById('lowFreqVal').textContent = lowFreq.toFixed(1) + ' Hz';" />
+      </div>
+      <div class="eq-card">
+        <div>High Freq</div>
+        <div class="eq-val" id="highFreqVal">12.000 kHz</div>
+        <input type="range" min="2" max="18" step="0.25" value="12"
+          oninput="highFreqKhz = Number(this.value); document.getElementById('highFreqVal').textContent = highFreqKhz.toFixed(3) + ' kHz';" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: คอร์ด -->
   <div id="tab-keys" class="panel">
-    <div style="font-size:11px; color:#9ca3af; margin-bottom:6px;">แถบคอร์ด</div>
     <div class="chord-grid" id="minorRow"></div>
     <div class="chord-grid" id="majorRow"></div>
-    <div style="font-size:11px; color:#9ca3af; margin:8px 0 6px;">คีย์บอร์ดเปียโน</div>
-    <div class="piano-keys" id="pianoKeys"></div>
   </div>
 
-  <!-- TAB 3: Drum Pads 12 ช่อง -->
+  <!-- TAB 4: แพดกลอง -->
   <div id="tab-drums" class="panel">
     <div class="drum-layout">
       <div class="vel-box">
@@ -164,12 +231,12 @@
     </div>
   </div>
 
-  <!-- TAB 4: Remix FX -->
+  <!-- TAB 5: Remix FX -->
   <div id="tab-remix" class="panel">
     <div class="remix-wrap">
       <div class="xy-pad" id="xyPad">
         <div style="text-align:center; pointer-events:none;">
-          <strong>FILTER X/Y PAD</strong><br><small>ลากนิ้วปรับฟิลเตอร์ขณะเล่นเพลง</small>
+          <strong>FILTER X/Y PAD</strong><br><small>ลากนิ้วปรับฟิลเตอร์ขณะเล่น</small>
         </div>
         <div class="xy-dot" id="xyDot"></div>
       </div>
@@ -182,7 +249,7 @@
     </div>
   </div>
 
-  <!-- TAB 5: Phat FX -->
+  <!-- TAB 6: Phat FX -->
   <div id="tab-phat" class="panel">
     <div class="phat-grid">
       <div class="phat-card">
@@ -192,18 +259,18 @@
       </div>
       <div class="phat-card">
         <strong>DISTORTION / Drive</strong>
-        <div id="driveLbl" style="color:#9ca3af;">25%</div>
-        <input type="range" min="0" max="100" value="25" oninput="driveAmt = this.value / 100; document.getElementById('driveLbl').textContent = this.value + '%';" />
+        <div id="driveLbl" style="color:#9ca3af;">30%</div>
+        <input type="range" min="0" max="100" value="30" oninput="driveAmt = this.value / 100; document.getElementById('driveLbl').textContent = this.value + '%';" />
       </div>
       <div class="phat-card">
         <strong>BASS ENHANCER</strong>
-        <div id="bassEnhLbl" style="color:#9ca3af;">60%</div>
-        <input type="range" min="0" max="100" value="60" oninput="bassEnh = this.value / 100; document.getElementById('bassEnhLbl').textContent = this.value + '%';" />
+        <div id="bassEnhLbl" style="color:#9ca3af;">70%</div>
+        <input type="range" min="0" max="100" value="70" oninput="bassEnh = this.value / 100; document.getElementById('bassEnhLbl').textContent = this.value + '%';" />
       </div>
       <div class="phat-card">
         <strong>LFO Cutoff Depth</strong>
-        <div id="lfoLbl" style="color:#9ca3af;">30%</div>
-        <input type="range" min="0" max="100" value="30" oninput="lfoDepth = this.value / 100; document.getElementById('lfoLbl').textContent = this.value + '%';" />
+        <div id="lfoLbl" style="color:#9ca3af;">35%</div>
+        <input type="range" min="0" max="100" value="35" oninput="lfoDepth = this.value / 100; document.getElementById('lfoLbl').textContent = this.value + '%';" />
       </div>
     </div>
   </div>
@@ -212,26 +279,36 @@
     let audioCtx = null;
     let timer = null;
     let step = 0;
-    const bpm = 140;
+    const bpm = 80;
     let repeatMult = 1;
 
     let vel = 0.9;
     let bpFreq = 900;
-    let driveAmt = 0.25;
-    let bassEnh = 0.6;
-    let lfoDepth = 0.3;
+    let driveAmt = 0.3;
+    let bassEnh = 0.7;
+    let lfoDepth = 0.35;
     let filterCutoff = 2400;
     let filterRes = 2;
 
-    const tracks = [
-      { id: "drum", name: "🥁 Drums", cls: "t-drum", vol: 0.85, mute: false, solo: false,
-        steps: [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,1,1] },
-      { id: "bass", name: "🎸 Bass", cls: "t-bass", vol: 0.80, mute: false, solo: false,
-        steps: [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0] },
-      { id: "chord", name: "🎹 Chords", cls: "t-chord", vol: 0.70, mute: false, solo: false,
-        steps: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0] },
-      { id: "lead", name: "✨ Lead", cls: "t-lead", vol: 0.65, mute: false, solo: false,
-        steps: [0,0,1,0, 0,1,0,1, 0,0,1,0, 1,0,1,0] },
+    // ค่า Tube EQ ตามภาพ 1000019352.jpg
+    let lowBoost = 2.5;
+    let lowAtten = 2.9;
+    let highBoost = 6.2;
+    let highBw = 0.5;
+    let lowFreq = 94.0;
+    let highFreqKhz = 12.0;
+    let silkyMode = true;
+
+    window.toggleOutputMode = () => {
+      silkyMode = !silkyMode;
+      document.getElementById("outModeBtn").textContent = silkyMode ? "Silky (Tube EQ)" : "Line (Clean)";
+    };
+
+    const laneData = [
+      { name: "SONGSTA 1", armed: true, cls: "c-pink", tag: "AU", clip: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] },
+      { name: "SONGSTA 2", armed: true, cls: "c-orange", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
+      { name: "SONGSTA 3", armed: true, cls: "c-lime", tag: "SY", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
+      { name: "LEAD",      armed: true, cls: "c-pink", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1] },
     ];
 
     function ensureAudio() {
@@ -246,77 +323,65 @@
       btn.classList.add("active");
     };
 
-    // Build Arrange Grid (ที่วางเพลง)
-    const arrangeGrid = document.getElementById("arrangeGrid");
-    function renderArrange() {
-      arrangeGrid.innerHTML = "";
-      tracks.forEach((tr, tIdx) => {
+    const ruler = document.getElementById("ruler");
+    ruler.innerHTML = "<div>Track</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 9}</div>`).join("");
+
+    const lanesEl = document.getElementById("lanes");
+    function renderLanes() {
+      lanesEl.innerHTML = "";
+      laneData.forEach((ln) => {
         const row = document.createElement("div");
-        row.className = "track-row";
-        const lbl = document.createElement("div");
-        lbl.className = "track-lbl";
-        lbl.textContent = tr.name;
-        row.appendChild(lbl);
+        row.className = "t-lane";
+        const hdr = document.createElement("div");
+        hdr.className = "lane-hdr";
+        hdr.innerHTML = `<span class="r-badge ${ln.armed ? "armed" : ""}">R</span><span>${ln.name}</span>`;
+        row.appendChild(hdr);
 
         for (let s = 0; s < 16; s++) {
-          const btn = document.createElement("button");
-          btn.className = `cell-btn ${tr.cls} ${tr.steps[s] ? "on" : ""}`;
-          btn.dataset.step = s;
-          btn.textContent = s + 1;
-          btn.onclick = () => {
-            tr.steps[s] = tr.steps[s] ? 0 : 1;
-            btn.classList.toggle("on", Boolean(tr.steps[s]));
+          const b = document.createElement("button");
+          b.className = `clip-cell ${ln.cls} ${ln.clip[s] ? "on" : ""}`;
+          b.dataset.step = s;
+          b.textContent = ln.tag;
+          b.onclick = () => {
+            ln.clip[s] = ln.clip[s] ? 0 : 1;
+            b.classList.toggle("on", Boolean(ln.clip[s]));
           };
-          row.appendChild(btn);
+          row.appendChild(b);
         }
-        arrangeGrid.appendChild(row);
+        lanesEl.appendChild(row);
       });
     }
 
-    window.presetGroove = (mode) => {
+    window.loadBeatPreset = (mode) => {
       if (mode === "clear") {
-        tracks.forEach(t => t.steps.fill(0));
+        laneData.forEach(l => l.clip.fill(0));
       } else {
-        tracks[0].steps = [1,0,0,0, 1,0,1,0, 1,0,0,0, 1,0,1,1];
-        tracks[1].steps = [1,0,0,1, 0,0,1,0, 1,0,0,1, 0,1,0,0];
-        tracks[2].steps = [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,1,0];
-        tracks[3].steps = [0,0,1,0, 0,1,0,1, 0,0,1,0, 1,0,1,0];
+        laneData[0].clip = [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1];
+        laneData[1].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
+        laneData[2].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
+        laneData[3].clip = [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1];
       }
-      renderArrange();
+      renderLanes();
     };
 
-    // Build Mini Mixer
-    const mixerMini = document.getElementById("mixerMini");
-    tracks.forEach((tr, idx) => {
-      const card = document.createElement("div");
-      card.className = "m-card";
-      card.innerHTML = `
-        <strong>${tr.name}</strong>
-        <div class="m-btns">
-          <button class="mute" onclick="toggleMute(${idx}, this)">M</button>
-          <button class="solo" onclick="toggleSolo(${idx}, this)">S</button>
-        </div>
-        <input type="range" min="0" max="100" value="${Math.round(tr.vol * 100)}" oninput="tracks[${idx}].vol = this.value / 100;" />
-      `;
-      mixerMini.appendChild(card);
+    const bottomNotes = [
+      { n: "C", f: 261.63 }, { n: "D", f: 293.66 }, { n: "E", f: 329.63 }, { n: "F", f: 349.23 },
+      { n: "G", f: 392.00 }, { n: "A", f: 440.00 }, { n: "B", f: 493.88 }, { n: "C5", f: 523.25 },
+      { n: "D5", f: 587.33 }, { n: "E5", f: 659.25 }, { n: "G5", f: 783.99 }, { n: "A5", f: 880.00 }
+    ];
+    const bottomKeys = document.getElementById("bottomKeys");
+    bottomNotes.forEach(k => {
+      const el = document.createElement("div");
+      el.className = "m-key";
+      el.textContent = k.n;
+      el.onpointerdown = () => {
+        el.classList.add("hit");
+        playFreqs([k.f], 0.3, 0.15 * vel, "triangle");
+        setTimeout(() => el.classList.remove("hit"), 120);
+      };
+      bottomKeys.appendChild(el);
     });
 
-    window.toggleMute = (idx, btn) => {
-      tracks[idx].mute = !tracks[idx].mute;
-      btn.classList.toggle("on", tracks[idx].mute);
-    };
-    window.toggleSolo = (idx, btn) => {
-      tracks[idx].solo = !tracks[idx].solo;
-      btn.classList.toggle("on", tracks[idx].solo);
-    };
-
-    function isTrackAudible(idx) {
-      if (tracks[idx].mute) return false;
-      const anySolo = tracks.some(t => t.solo);
-      return anySolo ? tracks[idx].solo : true;
-    }
-
-    // Chords & Piano
     const chordsData = [
       { name: "Dm", freqs: [293.66, 349.23, 440.00], minor: true },
       { name: "Em", freqs: [329.63, 392.00, 493.88], minor: true },
@@ -341,31 +406,12 @@
       el.textContent = c.name;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playFreqs(c.freqs, 0.45, 0.14 * vel, "triangle");
-        document.getElementById("lcd").textContent = `140 BPM | Chord: ${c.name}`;
-        setTimeout(() => el.classList.remove("hit"), 140);
+        playFreqs(c.freqs, 0.4, 0.14 * vel, "triangle");
+        setTimeout(() => el.classList.remove("hit"), 130);
       };
       (c.minor ? minorRow : majorRow).appendChild(el);
     });
 
-    const keys = [
-      { n: "C4", f: 261.63 }, { n: "D4", f: 293.66 }, { n: "E4", f: 329.63 }, { n: "F4", f: 349.23 },
-      { n: "G4", f: 392.00 }, { n: "A4", f: 440.00 }, { n: "B4", f: 493.88 }, { n: "C5", f: 523.25 }
-    ];
-    const pianoKeys = document.getElementById("pianoKeys");
-    keys.forEach(k => {
-      const el = document.createElement("div");
-      el.className = "white-key";
-      el.textContent = k.n;
-      el.onpointerdown = () => {
-        el.classList.add("hit");
-        playFreqs([k.f], 0.35, 0.16 * vel, "sine");
-        setTimeout(() => el.classList.remove("hit"), 130);
-      };
-      pianoKeys.appendChild(el);
-    });
-
-    // Drum Pads 12 ช่อง
     const pads = [
       { name: "Perc 5", cls: "p-blue", type: "hat" },
       { name: "Crash", cls: "p-blue", type: "hatOpen" },
@@ -398,18 +444,33 @@
       const now = audioCtx.currentTime;
       freqs.forEach(f => {
         const osc = audioCtx.createOscillator();
-        const flt = audioCtx.createBiquadFilter();
+        const lowEq = audioCtx.createBiquadFilter();
+        const highEq = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
-        osc.type = driveAmt > 0.45 ? "sawtooth" : waveType;
+
+        osc.type = (silkyMode || driveAmt > 0.45) ? "triangle" : waveType;
         osc.frequency.setValueAtTime(f, now);
-        flt.type = "lowpass";
-        flt.frequency.setValueAtTime(Math.min(filterCutoff, bpFreq * 2.5), now);
-        flt.Q.setValueAtTime(filterRes, now);
+
+        lowEq.type = "lowshelf";
+        lowEq.frequency.setValueAtTime(lowFreq, now);
+        lowEq.gain.setValueAtTime(lowBoost - lowAtten * 0.6, now);
+
+        highEq.type = "highshelf";
+        highEq.frequency.setValueAtTime(Math.min(18000, highFreqKhz * 1000), now);
+        highEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
+        highEq.Q.setValueAtTime(highBw, now);
+
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(Math.max(0.002, amp), now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-        osc.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + dur + 0.02);
+
+        osc.connect(lowEq);
+        lowEq.connect(highEq);
+        highEq.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
       });
     }
 
@@ -445,7 +506,6 @@
       osc.start(now); osc.stop(now + 0.2);
     }
 
-    // XY Pad
     const xyPad = document.getElementById("xyPad");
     const xyDot = document.getElementById("xyDot");
     function updateXY(e) {
@@ -470,34 +530,18 @@
     };
 
     function markStep(cur) {
-      document.querySelectorAll(".cell-btn").forEach(b => {
+      document.querySelectorAll(".clip-cell").forEach(b => {
         b.classList.toggle("cur", Number(b.dataset.step) === cur);
       });
-      const bar = Math.floor(cur / 4) + 1;
-      document.getElementById("lcd").textContent = `Bar ${bar} | ${bpm} BPM | Step ${cur + 1}/16`;
+      document.getElementById("lcd").textContent = `${bpm.toFixed(1)} BPM | 4/4 C maj | Step ${cur + 1}/16`;
     }
 
     function playStep(s) {
       markStep(s);
-      // Track 0: Drums
-      if (tracks[0].steps[s] && isTrackAudible(0)) {
-        triggerDrum(s % 8 === 4 ? "snare" : "kick", tracks[0].vol);
-      }
-      // Track 1: Bass
-      if (tracks[1].steps[s] && isTrackAudible(1)) {
-        const note = s >= 8 ? 73.42 : 65.41;
-        playFreqs([note], 0.16, 0.22 * tracks[1].vol, "sawtooth");
-      }
-      // Track 2: Chords
-      if (tracks[2].steps[s] && isTrackAudible(2)) {
-        const chord = s >= 8 ? [220.00, 261.63, 329.63] : [261.63, 329.63, 392.00];
-        playFreqs(chord, 0.3, 0.12 * tracks[2].vol, "triangle");
-      }
-      // Track 3: Lead
-      if (tracks[3].steps[s] && isTrackAudible(3)) {
-        const leadNotes = [523.25, 587.33, 659.25, 783.99];
-        playFreqs([leadNotes[s % leadNotes.length]], 0.14, 0.11 * tracks[3].vol, "sine");
-      }
+      if (laneData[0].clip[s]) playFreqs([261.63, 329.63, 392.00], 0.16, 0.08, "triangle");
+      if (laneData[1].clip[s]) playFreqs([392.00, 493.88], 0.15, 0.07, "sine");
+      if (laneData[2].clip[s]) playFreqs([523.25], 0.14, 0.07, "triangle");
+      if (laneData[3].clip[s]) playFreqs([587.33 + (s % 4) * 65], 0.13, 0.09, "sine");
     }
 
     document.getElementById("playBtn").onclick = () => {
@@ -520,8 +564,8 @@
       markStep(0);
     };
 
-    renderArrange();
+    renderLanes();
     markStep(0);
   </script>
 </body>
-                  </html>
+</html>
