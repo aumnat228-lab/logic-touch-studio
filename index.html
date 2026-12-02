@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic Touch Studio — MP3/WAV + Timeline + Tube EQ</title>
+  <title>Logic Touch Studio — Continuous Clips Timeline</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #090b10; color: #f3f4f6; }
@@ -39,35 +39,50 @@
       background: #111827; border: 1px solid #1e293b; border-radius: 8px;
       padding: 6px 10px; margin-bottom: 8px; font-size: 11px; color: #cbd5e1;
     }
+
+    /* ไทม์ไลน์แถบคลิปยาวต่อเนื่อง */
     .timeline-box {
-      background: #151922; border: 1px solid #262e40; border-radius: 8px;
+      background: #12161f; border: 1px solid #262e40; border-radius: 8px;
       padding: 6px; overflow-x: auto;
     }
     .ruler {
-      display: grid; grid-template-columns: 92px repeat(16, 28px); gap: 2px;
+      display: grid; grid-template-columns: 92px repeat(16, 26px); gap: 0;
       font-size: 10px; color: #94a3b8; margin-bottom: 4px; width: max-content;
     }
     .t-lane {
-      display: grid; grid-template-columns: 92px repeat(16, 28px); gap: 2px;
-      align-items: center; margin-bottom: 4px; width: max-content;
+      display: grid; grid-template-columns: 92px repeat(16, 26px); gap: 0;
+      align-items: center; margin-bottom: 5px; width: max-content;
     }
     .lane-hdr {
-      height: 30px; border-radius: 5px; background: #1e2433; border: 1px solid #323b50;
+      height: 34px; border-radius: 6px; background: #1e2433; border: 1px solid #323b50;
       display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 10px; font-weight: 700;
+      margin-right: 4px;
     }
     .r-badge {
-      background: #334155; color: #f8fafc; border-radius: 3px; padding: 1px 4px; font-size: 9px;
+      background: #dc2626; color: #fff; border-radius: 3px; padding: 1px 4px; font-size: 9px;
     }
-    .r-badge.armed { background: #dc2626; }
+
     .clip-cell {
-      width: 28px; height: 30px; padding: 0; border-radius: 4px; font-size: 9px;
-      background: #10141c; border: 1px solid #232b3b; color: transparent;
+      width: 26px; height: 34px; padding: 0; border-radius: 0; font-size: 9px;
+      background: #0d1118; border: 1px solid #1e2636; color: transparent;
+      position: relative;
     }
-    .clip-cell.on.c-pink { background: #d946ef; border-color: #f5d0fe; color: #fff; font-weight: 700; }
-    .clip-cell.on.c-orange { background: #f97316; border-color: #fdba74; color: #111; font-weight: 700; }
-    .clip-cell.on.c-lime { background: #a3e635; border-color: #d9f99d; color: #111; font-weight: 700; }
-    .clip-cell.on.c-cyan { background: #06b6d4; border-color: #67e8f9; color: #081018; font-weight: 700; }
-    .clip-cell.cur { outline: 2px solid #ffffff; z-index: 2; }
+    .clip-cell.on { border-top-width: 2px; border-bottom-width: 2px; }
+    .clip-cell.on.clip-start { border-left-width: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+    .clip-cell.on.clip-end { border-right-width: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+    .clip-cell.on.clip-single { border-width: 2px; border-radius: 6px; }
+
+    .clip-cell.on.c-pink { background: linear-gradient(180deg, #f472b6, #db2777); border-color: #fbcfe8; color: #fff; font-weight: 700; }
+    .clip-cell.on.c-orange { background: linear-gradient(180deg, #fb923c, #ea580c); border-color: #fed7aa; color: #111; font-weight: 700; }
+    .clip-cell.on.c-lime { background: linear-gradient(180deg, #bef264, #84cc16); border-color: #ecfccb; color: #111; font-weight: 700; }
+    .clip-cell.on.c-cyan { background: linear-gradient(180deg, #22d3ee, #0891b2); border-color: #a5f3fc; color: #081018; font-weight: 700; }
+
+    /* เส้นคลื่น/โน้ตบางๆ ด้านล่างของคลิปให้ดูเหมือนแทร็กจริง */
+    .clip-cell.on::after {
+      content: ""; position: absolute; left: 2px; right: 2px; bottom: 4px; height: 4px;
+      border-radius: 2px; background: rgba(255,255,255,0.45); pointer-events: none;
+    }
+    .clip-cell.cur { box-shadow: inset 0 0 0 2px #ffffff; z-index: 3; }
 
     .bottom-keys {
       margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 72px;
@@ -83,12 +98,8 @@
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
       background: #141923; border: 1px solid #283144; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
     }
-    .tube-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px;
-    }
-    .eq-card {
-      background: #151a24; border: 1px solid #2b3447; border-radius: 9px; padding: 9px;
-    }
+    .tube-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px; }
+    .eq-card { background: #151a24; border: 1px solid #2b3447; border-radius: 9px; padding: 9px; }
     .eq-val { color: #fbbf24; font-weight: 700; margin: 3px 0; }
 
     .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
@@ -149,13 +160,12 @@
     <div class="lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
   </div>
 
-  <!-- TAB 1: แทร็ก + ไทม์ไลน์วางเพลง + แทร็ก MP3/WAV -->
   <div id="tab-arrange" class="panel active">
     <div class="proj-banner">
-      <strong>Lil Baby Type Beat • SONGSTA..., LEAD & AUDIO</strong>
+      <strong>Lil Baby Type Beat • คลิปยาวต่อเนื่อง</strong>
       <div class="row">
-        <button onclick="loadBeatPreset('songsta')">แพทเทิร์นแทร็ก</button>
-        <button onclick="loadBeatPreset('clear')">ล้างบล็อก</button>
+        <button onclick="loadBeatPreset('long')">คลิปยาวสไตล์บีท</button>
+        <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
       </div>
     </div>
 
@@ -176,7 +186,6 @@
     <div class="bottom-keys" id="bottomKeys"></div>
   </div>
 
-  <!-- TAB 2: TUBE EQ -->
   <div id="tab-tube" class="panel">
     <div class="tube-head">
       <div>
@@ -229,13 +238,11 @@
     </div>
   </div>
 
-  <!-- TAB 3: คอร์ด -->
   <div id="tab-keys" class="panel">
     <div class="chord-grid" id="minorRow"></div>
     <div class="chord-grid" id="majorRow"></div>
   </div>
 
-  <!-- TAB 4: แพดกลอง -->
   <div id="tab-drums" class="panel">
     <div class="drum-layout">
       <div class="vel-box">
@@ -248,7 +255,6 @@
     </div>
   </div>
 
-  <!-- TAB 5: Remix FX -->
   <div id="tab-remix" class="panel">
     <div class="remix-wrap">
       <div class="xy-pad" id="xyPad">
@@ -266,7 +272,6 @@
     </div>
   </div>
 
-  <!-- TAB 6: Phat FX -->
   <div id="tab-phat" class="panel">
     <div class="phat-grid">
       <div class="phat-card">
@@ -299,7 +304,6 @@
     const bpm = 80;
     let repeatMult = 1;
 
-    // ตัวแปรสำหรับไฟล์ MP3 / WAV
     let importedBuffer = null;
     let activeAudioSource = null;
     let audioTrackVol = 0.85;
@@ -326,11 +330,11 @@
     };
 
     const laneData = [
-      { name: "SONGSTA 1", armed: true, cls: "c-pink", tag: "AU", clip: [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1] },
-      { name: "SONGSTA 2", armed: true, cls: "c-orange", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
-      { name: "SONGSTA 3", armed: true, cls: "c-lime", tag: "SY", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
-      { name: "LEAD",      armed: true, cls: "c-pink", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1] },
-      { name: "MP3/WAV",   armed: true, cls: "c-cyan", tag: "WAV", clip: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0] },
+      { name: "SONGSTA 1", cls: "c-pink", label: "Piano Loop", clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1] },
+      { name: "SONGSTA 2", cls: "c-orange", label: "Lead Hook", clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1] },
+      { name: "SONGSTA 3", cls: "c-lime", label: "Synth Pad", clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1] },
+      { name: "LEAD",      cls: "c-pink", label: "Top Lead",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,0,0,1,1] },
+      { name: "MP3/WAV",   cls: "c-cyan", label: "Audio Track", clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1] },
     ];
 
     function ensureAudio() {
@@ -338,7 +342,6 @@
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
-    // โหลดไฟล์ MP3 / WAV จากเครื่อง
     document.getElementById("audioFileInput").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -374,10 +377,7 @@
 
       gain.gain.setValueAtTime(Math.max(0.001, audioTrackVol * 0.8), now);
 
-      src.connect(lowEq);
-      lowEq.connect(highEq);
-      highEq.connect(gain);
-      gain.connect(audioCtx.destination);
+      src.connect(lowEq); lowEq.connect(highEq); highEq.connect(gain); gain.connect(audioCtx.destination);
 
       const offset = ((step % 16) / 16) * importedBuffer.duration;
       src.start(now, offset, Math.min(durSec, Math.max(0.15, importedBuffer.duration - offset)));
@@ -409,17 +409,28 @@
         row.className = "t-lane";
         const hdr = document.createElement("div");
         hdr.className = "lane-hdr";
-        hdr.innerHTML = `<span class="r-badge ${ln.armed ? "armed" : ""}">R</span><span>${ln.name}</span>`;
+        hdr.innerHTML = `<span class="r-badge">R</span><span>${ln.name}</span>`;
         row.appendChild(hdr);
 
         for (let s = 0; s < 16; s++) {
           const b = document.createElement("button");
-          b.className = `clip-cell ${ln.cls} ${ln.clip[s] ? "on" : ""}`;
+          const isOn = Boolean(ln.clip[s]);
+          const prevOn = s > 0 && Boolean(ln.clip[s - 1]);
+          const nextOn = s < 15 && Boolean(ln.clip[s + 1]);
+
+          let edgeCls = "";
+          if (isOn) {
+            if (!prevOn && !nextOn) edgeCls = "clip-single";
+            else if (!prevOn && nextOn) edgeCls = "clip-start";
+            else if (prevOn && !nextOn) edgeCls = "clip-end";
+          }
+
+          b.className = `clip-cell ${ln.cls} ${isOn ? "on " + edgeCls : ""}`;
           b.dataset.step = s;
-          b.textContent = ln.tag;
+          b.textContent = (!prevOn && isOn) ? ln.label : "•";
           b.onclick = () => {
             ln.clip[s] = ln.clip[s] ? 0 : 1;
-            b.classList.toggle("on", Boolean(ln.clip[s]));
+            renderLanes();
           };
           row.appendChild(b);
         }
@@ -431,11 +442,11 @@
       if (mode === "clear") {
         laneData.forEach(l => l.clip.fill(0));
       } else {
-        laneData[0].clip = [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1];
-        laneData[1].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
-        laneData[2].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
-        laneData[3].clip = [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1];
-        laneData[4].clip = [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0];
+        laneData[0].clip = [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1];
+        laneData[1].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1];
+        laneData[2].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1];
+        laneData[3].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,0,0,1,1];
+        laneData[4].clip = [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1];
       }
       renderLanes();
     };
@@ -540,13 +551,8 @@
         gain.gain.exponentialRampToValueAtTime(Math.max(0.002, amp), now + 0.015);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
-        osc.connect(lowEq);
-        lowEq.connect(highEq);
-        highEq.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(now + dur + 0.02);
+        osc.connect(lowEq); lowEq.connect(highEq); highEq.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
       });
     }
 
