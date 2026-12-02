@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>GarageBand Style Studio — BPM, Metronome, WAV & Roland Tones</title>
+  <title>BAO SAKON MIXER — BPM, Metronome, WAV & Synth Tones</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #141619; color: #f3f4f6; }
@@ -299,7 +299,7 @@
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>GARAGEBAND STUDIO VIEW • ปรับ BPM ได้สด + เมโทรนอม + โหลด WAV + โทน Roland</strong>
+      <strong>BAO SAKON MIXER • ปรับ BPM ได้สด + เมโทรนอม + โหลด WAV + โทน Synth</strong>
       <div class="row">
         <button class="add-track-btn" onclick="addNewTrack()">+ เพิ่ม Track</button>
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
@@ -423,9 +423,9 @@
         <button id="rangeModeBtn" onclick="setDragMode('range')">📍 แตะต้น-ปลาย</button>
         <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector();"></select>
         <select id="laneToneSelect" onchange="changeSelectedLaneTone(this.value)">
-          <option value="rolandPad">โทน: Roland Pad (อุ่นกว้าง)</option>
-          <option value="rolandOrgan">โทน: Roland Organ (ดรอว์บาร์ใส)</option>
-          <option value="rolandBrass">โทน: Roland Brass (ซินธ์บราส)</option>
+          <option value="synthPad">โทน: Synth Pad (อุ่นกว้าง)</option>
+          <option value="synthOrgan">โทน: Synth Organ (ดรอว์บาร์ใส)</option>
+          <option value="synthBrass">โทน: Synth Brass (ซินธ์บราส)</option>
         </select>
         <button class="accent" onclick="fillLane()">ยาวทั้งแทร็ก</button>
         <button onclick="copyLane()">Copy</button>
@@ -434,7 +434,7 @@
         <button onclick="shiftLane(-1)">◀ เลื่อน</button>
         <button onclick="shiftLane(1)">เลื่อน ▶</button>
       </div>
-      <div id="editStatus" style="color:#4ade80;">เลือกแทร็กแล้วเปลี่ยนโทน Roland หรือลากวางแถบคลิปบนไทม์ไลน์ได้เลย</div>
+      <div id="editStatus" style="color:#4ade80;">เลือกแทร็กแล้วเปลี่ยนโทน Synth หรือลากวางแถบคลิปบนไทม์ไลน์ได้เลย</div>
     </div>
 
     <div class="chord-strip-bar">
@@ -479,7 +479,7 @@
         <button class="play js-play-btn">▶ Play</button>
         <button class="js-stop-btn">■ Stop</button>
         <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
-        <strong style="color:#e5e7eb;">โซนแทร็ก (GarageBand Timeline)</strong>
+        <strong style="color:#e5e7eb;">โซนแทร็ก (BAO SAKON Timeline)</strong>
       </div>
       <span id="miniStepLcd" style="color:#4ade80; font-weight:700;">80.0 BPM • Step 1/16</span>
     </div>
@@ -777,17 +777,17 @@
     ];
 
     const laneData = [
-      { icon: "🎹", name: "SONGSTA 1", cls: "c-gb-green",   label: "Roland Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "rolandPad" },
-      { icon: "🎹", name: "SONGSTA 2", cls: "c-gb-emerald", label: "Roland Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "rolandOrgan" },
-      { icon: "🎸", name: "SONGSTA 3", cls: "c-gb-green",   label: "Roland Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "rolandPad" },
-      { icon: "🎺", name: "LEAD",      cls: "c-gb-emerald", label: "Roland Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "rolandBrass" },
-      { icon: "🎸", name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",      clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "rolandPad" },
-      { icon: "🪈", name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
-      { icon: "🎤", name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
-      { icon: "🥁", name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
-      { icon: "🎼", name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
-      { icon: "📦", name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
-      { icon: "📦", name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
+      { icon: "🎹", name: "SONGSTA 1", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "synthPad" },
+      { icon: "🎹", name: "SONGSTA 2", cls: "c-gb-emerald", label: "Synth Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "synthOrgan" },
+      { icon: "🎸", name: "SONGSTA 3", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "synthPad" },
+      { icon: "🎺", name: "LEAD",      cls: "c-gb-emerald", label: "Synth Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "synthBrass" },
+      { icon: "🎸", name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",     clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "synthPad" },
+      { icon: "🪈", name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
+      { icon: "🎤", name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
+      { icon: "🥁", name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
+      { icon: "🎼", name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
+      { icon: "📦", name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
+      { icon: "📦", name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
     ];
 
     function getStepIntervalMs() {
@@ -988,19 +988,19 @@
       if (!ln || !ln.tone) return;
       saveUndoSnapshot();
       ln.tone = toneVal;
-      if (toneVal === "rolandOrgan") ln.label = "Roland Organ";
-      else if (toneVal === "rolandBrass") ln.label = "Roland Brass";
-      else ln.label = "Roland Pad";
+      if (toneVal === "synthOrgan") ln.label = "Synth Organ";
+      else if (toneVal === "synthBrass") ln.label = "Synth Brass";
+      else ln.label = "Synth Pad";
       renderLanes();
       setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว`);
     };
 
-    function playRolandVoice(freqs, dur, amp, toneMode) {
+    function playSynthVoice(freqs, dur, amp, toneMode) {
       if (amp <= 0.0001 || !freqs || !freqs.length) return;
       ensureAudio();
       const now = audioCtx.currentTime;
-      const mode = toneMode || "rolandPad";
-      const attack = mode === "rolandBrass" ? 0.04 : 0.025;
+      const mode = toneMode || "synthPad";
+      const attack = mode === "synthBrass" ? 0.04 : 0.025;
       const release = Math.max(0.1, dur * 0.8);
       const stopAt = now + dur + release;
 
@@ -1008,10 +1008,10 @@
         const lp = audioCtx.createBiquadFilter();
         lp.type = "lowpass";
         lp.frequency.setValueAtTime(
-          mode === "rolandBrass" ? Math.min(filterCutoff, 2200) : Math.min(filterCutoff, 2800),
+          mode === "synthBrass" ? Math.min(filterCutoff, 2200) : Math.min(filterCutoff, 2800),
           now
         );
-        lp.Q.setValueAtTime(mode === "rolandBrass" ? 2.2 : 1.1, now);
+        lp.Q.setValueAtTime(mode === "synthBrass" ? 2.2 : 1.1, now);
 
         const gain = audioCtx.createGain();
         gain.gain.setValueAtTime(0.0001, now);
@@ -1021,7 +1021,7 @@
         lp.connect(gain);
         gain.connect(masterBus || audioCtx.destination);
 
-        if (mode === "rolandOrgan") {
+        if (mode === "synthOrgan") {
           [1, 2, 1.5].forEach((mult, hIdx) => {
             const osc = audioCtx.createOscillator();
             const hGain = audioCtx.createGain();
@@ -1036,7 +1036,7 @@
         } else {
           const osc1 = audioCtx.createOscillator();
           const osc2 = audioCtx.createOscillator();
-          osc1.type = mode === "rolandBrass" ? "sawtooth" : "triangle";
+          osc1.type = mode === "synthBrass" ? "sawtooth" : "triangle";
           osc2.type = "sine";
           osc1.frequency.setValueAtTime(f * 0.996, now);
           osc2.frequency.setValueAtTime(f * 1.004, now);
@@ -1173,19 +1173,19 @@
         icon: "🎹",
         name: `TRACK +${idxNum}`,
         cls: colorCls,
-        label: "Roland Pad",
+        label: "Synth Pad",
         clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0],
         freqs: freqSet,
         vol: 0.75,
         ampScale: 0.050,
-        tone: "rolandPad",
+        tone: "synthPad",
         isExtra: true,
       };
       laneData.push(newTrack);
       selectedLaneIdx = laneData.length - 1;
       syncTrackSelectOptions();
       renderLanes();
-      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" (โทน Roland Pad) เรียบร้อยแล้ว`);
+      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" (โทน Synth Pad) เรียบร้อยแล้ว`);
     };
 
     window.setTrackVolume = (laneIdx, val01) => {
@@ -1722,7 +1722,7 @@
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
         chordLane.clip.fill(1);
-        playRolandVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "rolandPad");
+        playSynthVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "synthPad");
         renderLanes();
         setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
       };
@@ -1868,7 +1868,7 @@
       el.textContent = k.n;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playRolandVoice([k.f], 0.35, 0.12 * vel, "rolandPad");
+        playSynthVoice([k.f], 0.35, 0.12 * vel, "synthPad");
         setTimeout(() => el.classList.remove("hit"), 120);
       };
       bottomKeys.appendChild(el);
@@ -1898,7 +1898,7 @@
       el.textContent = c.name;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playRolandVoice(c.freqs, 0.45, 0.11 * vel, "rolandPad");
+        playSynthVoice(c.freqs, 0.45, 0.11 * vel, "synthPad");
         setTimeout(() => el.classList.remove("hit"), 130);
       };
       (c.minor ? minorRow : majorRow).appendChild(el);
@@ -2014,7 +2014,7 @@
       for (let i = 0; i <= 4; i++) {
         const ln = laneData[i];
         if (ln && ln.clip[s]) {
-          playRolandVoice(ln.freqs, 0.28, ln.ampScale * ln.vol, ln.tone || "rolandPad");
+          playSynthVoice(ln.freqs, 0.28, ln.ampScale * ln.vol, ln.tone || "synthPad");
         }
       }
       if (laneData[5] && laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.5, laneData[5].vol);
@@ -2027,7 +2027,7 @@
       for (let i = 11; i < laneData.length; i++) {
         const extraLn = laneData[i];
         if (extraLn && extraLn.clip[s] && extraLn.freqs && extraLn.freqs.length) {
-          playRolandVoice(extraLn.freqs, 0.28, (extraLn.ampScale || 0.05) * extraLn.vol, extraLn.tone || "rolandPad");
+          playSynthVoice(extraLn.freqs, 0.28, (extraLn.ampScale || 0.05) * extraLn.vol, extraLn.tone || "synthPad");
         }
       }
 
@@ -2081,4 +2081,4 @@
     updateUndoUi();
   </script>
 </body>
-</html>
+  </html>
