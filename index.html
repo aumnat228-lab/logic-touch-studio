@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic × GarageBand Touch Studio — Quick Transport</title>
+  <title>Logic × GarageBand Touch Studio — Undo 1 Step</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #0c0f16; color: #f8fafc; }
@@ -18,10 +18,12 @@
       background: #232a3b; color: #f8fafc; border: 1px solid #3c4761;
       border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer; display: inline-block;
     }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; }
     button.play.playing { background: #22c55e; box-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
     button.tab.active { background: #f97316; border-color: #fdba74; color: #111827; font-weight: 800; }
     button.accent { background: #7c3aed; border-color: #c4b5fd; font-weight: 700; }
+    button.undo-btn { background: #b45309; border-color: #fbbf24; color: #fff; font-weight: 700; }
     button.mode-on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
     button.rec-btn { background: #991b1b; border-color: #f87171; font-weight: 700; }
     button.rec-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
@@ -65,6 +67,8 @@
 
     .vocalcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .vc-on { background: #059669 !important; border-color: #6ee7b7 !important; font-weight: 700; }
+    .vc-inline-sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .vc-mini-card { background: #192132; border: 1px solid #2d3b57; border-radius: 8px; padding: 6px 8px; }
 
     .edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .chord-strip-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
@@ -213,8 +217,9 @@
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>LOGIC × GARAGEBAND STUDIO • ปุ่มเล่น-หยุดอยู่ใกล้โซนแทร็กแล้ว</strong>
+      <strong>LOGIC × GARAGEBAND STUDIO • มีปุ่มย้อนกลับ 1 ครั้งเวลากดผิด</strong>
       <div class="row">
+        <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
         <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
         <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
       </div>
@@ -302,7 +307,28 @@
       </div>
     </div>
 
-    <!-- ปุ่ม Play / Stop ใกล้โซนแทร็ก -->
+    <div class="vocalcut-box">
+      <div class="vocalcut-row">
+        <div>
+          <strong>✂️ ตัดเสียงร้อง (Vocal Cut)</strong>
+          <span id="vcQuickStatus" style="color:#94a3b8; margin-left:6px;">ปิดอยู่</span>
+        </div>
+        <button class="js-vc-toggle-btn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
+      </div>
+      <div class="vc-inline-sliders">
+        <div class="vc-mini-card">
+          <div>ความถี่กลางเสียงร้อง: <strong id="vcFreqValInline" style="color:#fbbf24;">1200 Hz</strong></div>
+          <input class="js-vc-freq" type="range" min="400" max="3200" step="50" value="1200"
+            oninput="syncVocalFreq(this.value);" />
+        </div>
+        <div class="vc-mini-card">
+          <div>ระดับการตัด: <strong id="vcDepthValInline" style="color:#fbbf24;">80%</strong></div>
+          <input class="js-vc-depth" type="range" min="0" max="100" step="5" value="80"
+            oninput="syncVocalDepth(this.value);" />
+        </div>
+      </div>
+    </div>
+
     <div class="track-transport-bar">
       <div class="row">
         <button class="play js-play-btn">▶ Play</button>
@@ -329,21 +355,21 @@
             ลดย่านความถี่กลางของเสียงร้องในไฟล์ MP3/WAV ที่โหลดไว้ เพื่อทำบีทคาราโอเกะ/บีทเปล่าคร่าวๆ
           </div>
         </div>
-        <button id="vocalCutToggleBtn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
+        <button class="js-vc-toggle-btn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
       </div>
 
       <div class="tube-grid" style="margin-top:10px;">
         <div class="eq-card">
           <div>ความถี่กลางเสียงร้อง (Vocal Center Hz)</div>
           <div class="eq-val" id="vcFreqVal">1200 Hz</div>
-          <input type="range" min="400" max="3200" step="50" value="1200"
-            oninput="vcFreq = Number(this.value); document.getElementById('vcFreqVal').textContent = vcFreq + ' Hz'; refreshLiveAudioEq();" />
+          <input class="js-vc-freq" type="range" min="400" max="3200" step="50" value="1200"
+            oninput="syncVocalFreq(this.value);" />
         </div>
         <div class="eq-card">
           <div>ระดับการตัดย่านเสียงร้อง (Cut Depth)</div>
           <div class="eq-val" id="vcDepthVal">80%</div>
-          <input type="range" min="0" max="100" step="5" value="80"
-            oninput="vcDepth = Number(this.value) / 100; document.getElementById('vcDepthVal').textContent = Math.round(vcDepth*100) + '%'; refreshLiveAudioEq();" />
+          <input class="js-vc-depth" type="range" min="0" max="100" step="5" value="80"
+            oninput="syncVocalDepth(this.value);" />
         </div>
       </div>
     </div>
@@ -480,6 +506,7 @@
     let isDraggingClip = false;
     let dragTargetVal = 1;
     let rangeStart = null;
+    let gestureUndoSaved = false;
 
     let vocalCutEnabled = false;
     let vcFreq = 1200;
@@ -513,18 +540,50 @@
 
     let selectedLaneIdx = 0;
     let clipboardPattern = null;
+    let undoSnapshot = null;
 
     const laneData = [
-      { name: "SONGSTA 1", cls: "c-pink",    label: "Piano Loop", clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [261.63, 329.63, 392.00] },
-      { name: "SONGSTA 2", cls: "c-orange",  label: "Lead Hook",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [392.00, 493.88] },
-      { name: "SONGSTA 3", cls: "c-lime",    label: "Synth Pad",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [523.25] },
-      { name: "LEAD",      cls: "c-pink",    label: "Top Lead",   clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [587.33] },
-      { name: "CHORDS",    cls: "c-violet",  label: "Chord C",    clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [261.63, 329.63, 392.00] },
-      { name: "REC แคน",   cls: "c-amber",   label: "Khaen Rec",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], recKey: "khaen" },
-      { name: "REC ร้อง",   cls: "c-rose",    label: "Vocal Rec",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], recKey: "vocal" },
-      { name: "REC กลอง",   cls: "c-emerald", label: "Drums Rec",  clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], recKey: "drums" },
-      { name: "MP3/WAV",   cls: "c-cyan",    label: "Audio Track",clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [] },
+      { name: "SONGSTA 1", cls: "c-pink",    label: "Piano Loop", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00] },
+      { name: "SONGSTA 2", cls: "c-orange",  label: "Lead Hook",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88] },
+      { name: "SONGSTA 3", cls: "c-lime",    label: "Synth Pad",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25] },
+      { name: "LEAD",      cls: "c-pink",    label: "Top Lead",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33] },
+      { name: "CHORDS",    cls: "c-violet",  label: "Chord C",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00] },
+      { name: "REC แคน",   cls: "c-amber",   label: "Khaen Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen" },
+      { name: "REC ร้อง",   cls: "c-rose",    label: "Vocal Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal" },
+      { name: "REC กลอง",   cls: "c-emerald", label: "Drums Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums" },
+      { name: "MP3/WAV",   cls: "c-cyan",    label: "Audio Track",clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [] },
     ];
+
+    function updateUndoUi() {
+      const btn = document.getElementById("undoBtn");
+      if (btn) btn.disabled = !undoSnapshot;
+    }
+
+    function saveUndoSnapshot() {
+      undoSnapshot = {
+        selectedLaneIdx,
+        clips: laneData.map(ln => [...ln.clip]),
+        chordLabel: laneData[4].label,
+        chordFreqs: [...laneData[4].freqs],
+      };
+      updateUndoUi();
+    }
+
+    window.undoLastChange = () => {
+      if (!undoSnapshot) return;
+      undoSnapshot.clips.forEach((arr, i) => {
+        if (laneData[i]) laneData[i].clip = [...arr];
+      });
+      laneData[4].label = undoSnapshot.chordLabel;
+      laneData[4].freqs = [...undoSnapshot.chordFreqs];
+      selectedLaneIdx = undoSnapshot.selectedLaneIdx;
+      editTrackSelect.value = selectedLaneIdx;
+      rangeStart = null;
+      undoSnapshot = null;
+      updateUndoUi();
+      renderLanes();
+      setEditMsg("ย้อนกลับ 1 ครั้งเรียบร้อยแล้ว");
+    };
 
     window.setDragMode = (mode) => {
       dragMode = mode;
@@ -543,6 +602,7 @@
     };
 
     window.placeAudioFullTrack = () => {
+      saveUndoSnapshot();
       selectedLaneIdx = 8;
       editTrackSelect.value = 8;
       laneData[8].clip.fill(1);
@@ -553,6 +613,7 @@
     window.addEventListener("pointerup", () => {
       if (isDraggingClip) {
         isDraggingClip = false;
+        gestureUndoSaved = false;
         renderLanes();
       }
     });
@@ -568,6 +629,7 @@
           renderLanes();
           setEditMsg(`เลือกจุดเริ่มต้นช่อง ${sIdx + 9} แล้ว — จิ้มช่องปลายทางได้เลย`);
         } else {
+          saveUndoSnapshot();
           const from = Math.min(rangeStart.step, sIdx);
           const to = Math.max(rangeStart.step, sIdx);
           for (let k = from; k <= to; k++) laneData[laneIdx].clip[k] = 1;
@@ -579,8 +641,13 @@
       }
 
       if (isInitialDown) {
+        saveUndoSnapshot();
+        gestureUndoSaved = true;
         const currentVal = Boolean(laneData[laneIdx].clip[sIdx]);
         dragTargetVal = dragMode === "erase" ? 0 : (currentVal ? 0 : 1);
+      } else if (!gestureUndoSaved) {
+        saveUndoSnapshot();
+        gestureUndoSaved = true;
       }
       laneData[laneIdx].clip[sIdx] = dragTargetVal;
       renderLanes();
@@ -683,11 +750,42 @@
       continuousHighEq = null;
     }
 
+    function updateVocalCutUi() {
+      document.querySelectorAll(".js-vc-toggle-btn").forEach(btn => {
+        btn.textContent = vocalCutEnabled ? "เปิดอยู่: กำลังตัดเสียงร้อง" : "เปิดโหมดตัดเสียงร้อง";
+        btn.classList.toggle("vc-on", vocalCutEnabled);
+      });
+      const quickLbl = document.getElementById("vcQuickStatus");
+      if (quickLbl) {
+        quickLbl.textContent = vocalCutEnabled ? "กำลังตัดเสียงร้องอยู่" : "ปิดอยู่";
+        quickLbl.style.color = vocalCutEnabled ? "#34d399" : "#94a3b8";
+      }
+    }
+
     window.toggleVocalCut = () => {
       vocalCutEnabled = !vocalCutEnabled;
-      const btn = document.getElementById("vocalCutToggleBtn");
-      btn.textContent = vocalCutEnabled ? "เปิดอยู่: กำลังตัดเสียงร้อง" : "เปิดโหมดตัดเสียงร้อง";
-      btn.classList.toggle("vc-on", vocalCutEnabled);
+      updateVocalCutUi();
+      refreshLiveAudioEq();
+    };
+
+    window.syncVocalFreq = (val) => {
+      vcFreq = Number(val);
+      document.querySelectorAll(".js-vc-freq").forEach(inp => { inp.value = vcFreq; });
+      const tabLbl = document.getElementById("vcFreqVal");
+      const inlineLbl = document.getElementById("vcFreqValInline");
+      if (tabLbl) tabLbl.textContent = vcFreq + " Hz";
+      if (inlineLbl) inlineLbl.textContent = vcFreq + " Hz";
+      refreshLiveAudioEq();
+    };
+
+    window.syncVocalDepth = (val) => {
+      const pct = Number(val);
+      vcDepth = pct / 100;
+      document.querySelectorAll(".js-vc-depth").forEach(inp => { inp.value = pct; });
+      const tabLbl = document.getElementById("vcDepthVal");
+      const inlineLbl = document.getElementById("vcDepthValInline");
+      if (tabLbl) tabLbl.textContent = pct + "%";
+      if (inlineLbl) inlineLbl.textContent = pct + "%";
       refreshLiveAudioEq();
     };
 
@@ -789,12 +887,14 @@
 
     window.pasteLane = () => {
       if (!clipboardPattern) return setEditMsg("ยังไม่มีคลิปที่ Copy ไว้");
+      saveUndoSnapshot();
       laneData[selectedLaneIdx].clip = [...clipboardPattern];
       renderLanes();
       setEditMsg(`Paste ลง ${laneData[selectedLaneIdx].name} แล้ว`);
     };
 
     window.cutLane = () => {
+      saveUndoSnapshot();
       clipboardPattern = [...laneData[selectedLaneIdx].clip];
       laneData[selectedLaneIdx].clip.fill(0);
       renderLanes();
@@ -802,6 +902,7 @@
     };
 
     window.shiftLane = (dir) => {
+      saveUndoSnapshot();
       const arr = laneData[selectedLaneIdx].clip;
       if (dir > 0) arr.unshift(arr.pop());
       else arr.push(arr.shift());
@@ -810,6 +911,7 @@
     };
 
     window.fillLane = () => {
+      saveUndoSnapshot();
       laneData[selectedLaneIdx].clip.fill(1);
       renderLanes();
       setEditMsg(`เปิดยาวเต็มแทร็ก ${laneData[selectedLaneIdx].name} แล้ว`);
@@ -829,6 +931,7 @@
       btn.className = "chord-insert-btn";
       btn.textContent = `+ ${qc.name}`;
       btn.onclick = () => {
+        saveUndoSnapshot();
         const chordLane = laneData[4];
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
@@ -848,6 +951,7 @@
       try {
         const arrBuf = await file.arrayBuffer();
         importedBuffer = await audioCtx.decodeAudioData(arrBuf);
+        saveUndoSnapshot();
         document.getElementById("audioFileName").textContent = `${file.name} (${importedBuffer.duration.toFixed(1)}s)`;
         laneData[8].clip.fill(1);
         renderLanes();
@@ -925,12 +1029,14 @@
     }
 
     window.loadBeatPreset = (mode) => {
+      saveUndoSnapshot();
       if (mode === "clear") {
         laneData.forEach(l => l.clip.fill(0));
       } else {
         laneData.forEach(l => l.clip.fill(1));
       }
       renderLanes();
+      setEditMsg(mode === "clear" ? "ล้างคลิปทั้งหมดแล้ว (กด ย้อนกลับ เพื่อคืนค่า)" : "ตั้งค่าแถวยาวทั้งบีทแล้ว");
     };
 
     const bottomNotes = [
@@ -1162,6 +1268,8 @@
 
     renderLanes();
     markStep(0);
+    updateVocalCutUi();
+    updateUndoUi();
   </script>
 </body>
-</html>
+  </html>
