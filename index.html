@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>GarageBand Style Studio — Instant WAV Trigger & Roland Tones</title>
+  <title>GarageBand Style Studio — BPM, Metronome, WAV & Roland Tones</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #141619; color: #f3f4f6; }
@@ -37,6 +37,17 @@
     label.btn-file { background: #0ea5e9; border-color: #7dd3fc; color: #061018; font-weight: 800; }
     label.btn-wav { background: #2563eb; border-color: #93c5fd; color: #ffffff; font-weight: 700; }
     input[type="file"] { display: none; }
+
+    .bpm-box {
+      display: flex; align-items: center; gap: 5px;
+      background: #1b1e23; border: 1px solid #3d434e;
+      border-radius: 7px; padding: 3px 7px; font-size: 11px;
+    }
+    .bpm-num {
+      width: 52px; background: #101214; color: #4ade80;
+      border: 1px solid #484d57; border-radius: 5px;
+      padding: 3px 5px; font-size: 11px; font-weight: 800; text-align: center;
+    }
 
     .logic-lcd {
       background: #101214; border: 1px solid #3f444e; border-radius: 7px;
@@ -111,7 +122,6 @@
     .d-step-btn.on.hat { background: #eab308; border-color: #fef08a; color: #111; font-weight: 800; }
     .d-step-btn.cur { outline: 2px solid #ffffff; z-index: 2; }
 
-    /* GarageBand-style Arrangement Timeline */
     .timeline-box {
       background: #17191d; border: 1px solid #343942; border-radius: 10px;
       padding: 6px; overflow-x: auto; touch-action: pan-y;
@@ -171,14 +181,12 @@
       border-radius: 6px;
     }
 
-    /* GarageBand Authentic Region Colors */
     .clip-cell.on.c-gb-green { background: linear-gradient(180deg, #16a34a, #15803d); color: #dcfce7; font-weight: 700; }
     .clip-cell.on.c-gb-emerald { background: linear-gradient(180deg, #10b981, #047857); color: #ecfdf5; font-weight: 700; }
     .clip-cell.on.c-gb-blue { background: linear-gradient(180deg, #0284c7, #0369a1); color: #e0f2fe; font-weight: 700; }
     .clip-cell.on.c-gb-amber { background: linear-gradient(180deg, #eab308, #ca8a04); color: #111827; font-weight: 800; }
     .clip-cell.on.c-gb-orange { background: linear-gradient(180deg, #f97316, #c2410c); color: #fff7ed; font-weight: 700; }
 
-    /* Simulated MIDI / Waveform dashes inside regions */
     .clip-cell.on::after {
       content: ""; position: absolute; left: 3px; right: 3px; bottom: 8px; height: 3px;
       border-radius: 2px; background: rgba(255,255,255,0.42); pointer-events: none;
@@ -266,6 +274,13 @@
       <button class="play js-play-btn">▶ Play</button>
       <button class="js-stop-btn">■ Stop</button>
       <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
+      <div class="bpm-box">
+        <span>BPM</span>
+        <input id="bpmRangeInput" type="range" min="50" max="200" step="1" value="80"
+          style="width:68px;" oninput="setBpm(this.value)" />
+        <input id="bpmNumInput" type="number" class="bpm-num" min="40" max="240" step="0.5" value="80"
+          onchange="setBpm(this.value)" />
+      </div>
       <label class="btn-file">
         + โหลด MP3/WAV
         <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav" />
@@ -279,12 +294,12 @@
       <button class="tab" onclick="switchTab('remix', this)">🎛️ Remix FX</button>
       <button class="tab" onclick="switchTab('phat', this)">🔥 Phat FX</button>
     </div>
-    <div class="logic-lcd" id="lcd">80.0 BPM | 4/4 C maj | Bar 1/16</div>
+    <div class="logic-lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
   </div>
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>GARAGEBAND STUDIO VIEW • ไทม์ไลน์สีเขียว-ฟ้า + โหลดไฟล์ WAV กดเล่นสด + โทน Roland</strong>
+      <strong>GARAGEBAND STUDIO VIEW • ปรับ BPM ได้สด + เมโทรนอม + โหลด WAV + โทน Roland</strong>
       <div class="row">
         <button class="add-track-btn" onclick="addNewTrack()">+ เพิ่ม Track</button>
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
@@ -687,7 +702,7 @@
 
     let timer = null;
     let step = 0;
-    const bpm = 80;
+    let bpm = 80;
     let repeatMult = 1;
     let metronomeEnabled = false;
 
@@ -774,6 +789,36 @@
       { icon: "📦", name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
       { icon: "📦", name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
     ];
+
+    function getStepIntervalMs() {
+      return (((60 / bpm) / 4) * 1000) / repeatMult;
+    }
+
+    function restartTimerKeepStep() {
+      if (!timer) return;
+      clearInterval(timer);
+      const stepMs = getStepIntervalMs();
+      timer = setInterval(() => {
+        const cur = step % 16;
+        playStep(cur);
+        step += 1;
+      }, stepMs);
+    }
+
+    window.setBpm = (val) => {
+      const parsed = Number(val);
+      if (!Number.isFinite(parsed)) return;
+      bpm = Math.max(40, Math.min(240, parsed));
+
+      const rangeEl = document.getElementById("bpmRangeInput");
+      const numEl = document.getElementById("bpmNumInput");
+      if (rangeEl) rangeEl.value = Math.max(50, Math.min(200, Math.round(bpm)));
+      if (numEl) numEl.value = bpm;
+
+      markStep(step % 16);
+      restartTimerKeepStep();
+      setEditMsg(`ตั้งความเร็วเพลงเป็น ${bpm.toFixed(1)} BPM แล้ว`);
+    };
 
     function updateMetronomeUi() {
       document.querySelectorAll(".js-metro-btn").forEach(btn => {
@@ -1549,6 +1594,10 @@
         mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recChunks.push(e.data); };
         mediaRecorder.onstop = async () => {
           stream.getTracks().forEach(t => t.stop());
+          if (!recChunks.length) {
+            activeRecSlot = null;
+            return;
+          }
           const blob = new Blob(recChunks, { type: "audio/webm" });
           const arr = await blob.arrayBuffer();
           recordedBuffers[slot] = await audioCtx.decodeAudioData(arr);
@@ -1937,11 +1986,7 @@
 
     window.setRepeat = (mult) => {
       repeatMult = mult;
-      if (timer) {
-        clearInterval(timer);
-        timer = null;
-        startPlayback();
-      }
+      restartTimerKeepStep();
     };
 
     function updatePlayUi(isPlaying) {
@@ -1958,7 +2003,7 @@
       document.querySelectorAll(".d-step-btn").forEach(b => {
         b.classList.toggle("cur", Number(b.dataset.dstep) === cur);
       });
-      document.getElementById("lcd").textContent = `${bpm.toFixed(1)} BPM | 4/4 C maj | Bar ${cur + 1}/16`;
+      document.getElementById("lcd").textContent = `${bpm.toFixed(1)} BPM | 4/4 C maj | Step ${cur + 1}/16`;
       const mini = document.getElementById("miniStepLcd");
       if (mini) mini.textContent = `${bpm.toFixed(1)} BPM • Step ${cur + 1}/16`;
     }
@@ -1999,7 +2044,7 @@
       startWavLoop(0);
       startWavLoop(1);
       updatePlayUi(true);
-      const stepMs = (((60 / bpm) / 4) * 1000) / repeatMult;
+      const stepMs = getStepIntervalMs();
       const tick = () => {
         const cur = step % 16;
         playStep(cur);
@@ -2036,4 +2081,4 @@
     updateUndoUi();
   </script>
 </body>
-  </html>
+</html>
