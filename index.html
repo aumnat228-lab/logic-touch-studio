@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic × GarageBand Touch Studio — Easy Tap Range</title>
+  <title>Logic × GarageBand Touch Studio — Smooth Audio</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #0c0f16; color: #f8fafc; }
@@ -208,7 +208,7 @@
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>LOGIC × GARAGEBAND STUDIO • แตะต้น-ปลาย หรือกดปุ่มวางยาวง่ายสุด</strong>
+      <strong>LOGIC × GARAGEBAND STUDIO • ปรับเสียงให้เนียน ไม่โปะๆ</strong>
       <div class="row">
         <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
         <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
@@ -447,6 +447,7 @@
 
   <script>
     let audioCtx = null;
+    let masterBus = null;
     let timer = null;
     let step = 0;
     const bpm = 80;
@@ -460,7 +461,6 @@
     let continuousHighEq = null;
     let audioTrackVol = 0.85;
 
-    // โหมดแก้ไข: "paint" | "erase" | "range"
     let dragMode = "paint";
     let isDraggingClip = false;
     let dragTargetVal = 1;
@@ -572,14 +572,24 @@
     }
 
     function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        comp.knee.setValueAtTime(18, audioCtx.currentTime);
+        comp.ratio.setValueAtTime(4, audioCtx.currentTime);
+        comp.attack.setValueAtTime(0.015, audioCtx.currentTime);
+        comp.release.setValueAtTime(0.18, audioCtx.currentTime);
+        comp.connect(audioCtx.destination);
+        masterBus = comp;
+      }
       if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
     window.updateAudioVolume = (v) => {
       audioTrackVol = v;
       if (continuousGain && audioCtx) {
-        continuousGain.gain.setValueAtTime(Math.max(0.0001, audioTrackVol * 0.85), audioCtx.currentTime);
+        continuousGain.gain.setTargetAtTime(Math.max(0.0001, audioTrackVol * 0.85), audioCtx.currentTime, 0.02);
       }
     };
 
@@ -587,17 +597,17 @@
       if (!audioCtx) return;
       const now = audioCtx.currentTime;
       if (continuousVocalNotch) {
-        continuousVocalNotch.frequency.setValueAtTime(vcFreq, now);
-        continuousVocalNotch.gain.setValueAtTime(vocalCutEnabled ? -(vcDepth * 24) : 0, now);
+        continuousVocalNotch.frequency.setTargetAtTime(vcFreq, now, 0.02);
+        continuousVocalNotch.gain.setTargetAtTime(vocalCutEnabled ? -(vcDepth * 24) : 0, now, 0.02);
       }
       if (continuousLowEq) {
-        continuousLowEq.frequency.setValueAtTime(lowFreq, now);
-        continuousLowEq.gain.setValueAtTime(lowBoost - lowAtten * 0.6, now);
+        continuousLowEq.frequency.setTargetAtTime(lowFreq, now, 0.02);
+        continuousLowEq.gain.setTargetAtTime(lowBoost - lowAtten * 0.6, now, 0.02);
       }
       if (continuousHighEq) {
-        continuousHighEq.frequency.setValueAtTime(Math.min(18000, highFreqKhz * 1000), now);
-        continuousHighEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
-        continuousHighEq.Q.setValueAtTime(highBw, now);
+        continuousHighEq.frequency.setTargetAtTime(Math.min(18000, highFreqKhz * 1000), now, 0.02);
+        continuousHighEq.gain.setTargetAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now, 0.02);
+        continuousHighEq.Q.setTargetAtTime(highBw, now, 0.02);
       }
     }
 
@@ -630,13 +640,14 @@
       highEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
       highEq.Q.setValueAtTime(highBw, now);
 
-      gain.gain.setValueAtTime(Math.max(0.0001, audioTrackVol * 0.85), now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, audioTrackVol * 0.85), now + 0.03);
 
       src.connect(vocalNotch);
       vocalNotch.connect(lowEq);
       lowEq.connect(highEq);
       highEq.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterBus || audioCtx.destination);
 
       src.start(now);
       continuousSource = src;
@@ -730,9 +741,10 @@
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = buf;
-      gain.gain.setValueAtTime(Math.max(0.001, recMix[slot].vol), now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, recMix[slot].vol), now + 0.02);
       src.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterBus || audioCtx.destination);
       const offset = ((step % 16) / 16) * buf.duration;
       src.start(now, offset, Math.min(durSec, Math.max(0.15, buf.duration - offset)));
     }
@@ -806,7 +818,7 @@
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
         chordLane.clip.fill(1);
-        playFreqs(qc.freqs, 0.45, 0.15 * vel, "triangle");
+        playFreqs(qc.freqs, 0.5, 0.11 * vel, "sine");
         renderLanes();
         setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
       };
@@ -918,7 +930,7 @@
       el.textContent = k.n;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playFreqs([k.f], 0.3, 0.15 * vel, "triangle");
+        playFreqs([k.f], 0.35, 0.12 * vel, "sine");
         setTimeout(() => el.classList.remove("hit"), 120);
       };
       bottomKeys.appendChild(el);
@@ -948,7 +960,7 @@
       el.textContent = c.name;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playFreqs(c.freqs, 0.4, 0.14 * vel, "triangle");
+        playFreqs(c.freqs, 0.45, 0.11 * vel, "sine");
         setTimeout(() => el.classList.remove("hit"), 130);
       };
       (c.minor ? minorRow : majorRow).appendChild(el);
@@ -981,33 +993,36 @@
       drumPads.appendChild(el);
     });
 
+    // ปรับ Attack และ Release ให้นุ่มขึ้น เพื่อลดเสียง "โปะๆ" ตอนตัดโน้ต
     function playFreqs(freqs, dur, amp, waveType) {
       ensureAudio();
       const now = audioCtx.currentTime;
+      const attack = 0.025;
+      const release = Math.max(0.08, dur * 0.75);
+      const stopAt = now + dur + release;
+
       freqs.forEach(f => {
         const osc = audioCtx.createOscillator();
-        const lowEq = audioCtx.createBiquadFilter();
-        const highEq = audioCtx.createBiquadFilter();
+        const lp = audioCtx.createBiquadFilter();
         const gain = audioCtx.createGain();
 
-        osc.type = (silkyMode || driveAmt > 0.45) ? "triangle" : waveType;
+        osc.type = waveType === "sine" ? "sine" : (silkyMode ? "sine" : "triangle");
         osc.frequency.setValueAtTime(f, now);
 
-        lowEq.type = "lowshelf";
-        lowEq.frequency.setValueAtTime(lowFreq, now);
-        lowEq.gain.setValueAtTime(lowBoost - lowAtten * 0.6, now);
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(Math.min(filterCutoff, 2800), now);
+        lp.Q.setValueAtTime(1.0, now);
 
-        highEq.type = "highshelf";
-        highEq.frequency.setValueAtTime(Math.min(18000, highFreqKhz * 1000), now);
-        highEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
-        highEq.Q.setValueAtTime(highBw, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.001, amp), now + attack);
+        gain.gain.setTargetAtTime(0.0001, now + dur, release / 3);
 
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.002, amp), now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+        osc.connect(lp);
+        lp.connect(gain);
+        gain.connect(masterBus || audioCtx.destination);
 
-        osc.connect(lowEq); lowEq.connect(highEq); highEq.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + dur + 0.02);
+        osc.start(now);
+        osc.stop(stopAt + 0.03);
       });
     }
 
@@ -1018,29 +1033,35 @@
       const gain = audioCtx.createGain();
       if (type === "kick") {
         osc.type = "sine";
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
-        gain.gain.setValueAtTime(0.45 * gainScale * (0.75 + bassEnh * 0.45), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.32 * gainScale * (0.75 + bassEnh * 0.35), now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
       } else if (type === "snare") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(230, now);
-        osc.frequency.exponentialRampToValueAtTime(95, now + 0.09);
-        gain.gain.setValueAtTime(0.25 * gainScale, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(105, now + 0.1);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18 * gainScale, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
       } else if (type === "bass") {
-        osc.type = "sawtooth";
+        osc.type = "sine";
         osc.frequency.setValueAtTime(65.41, now);
-        gain.gain.setValueAtTime(0.24 * gainScale * (0.75 + bassEnh * 0.45), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.2 * gainScale * (0.75 + bassEnh * 0.35), now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
       } else {
-        osc.type = "square";
-        osc.frequency.setValueAtTime(type === "cow" ? 560 : 950, now);
-        gain.gain.setValueAtTime(0.09 * gainScale, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === "hatOpen" ? 0.16 : 0.05));
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(type === "cow" ? 540 : 880, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.06 * gainScale, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + (type === "hatOpen" ? 0.18 : 0.07));
       }
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now); osc.stop(now + 0.2);
+      osc.connect(gain);
+      gain.connect(masterBus || audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
     }
 
     const xyPad = document.getElementById("xyPad");
@@ -1075,14 +1096,14 @@
 
     function playStep(s) {
       markStep(s);
-      if (laneData[0].clip[s]) playFreqs(laneData[0].freqs, 0.16, 0.08, "triangle");
-      if (laneData[1].clip[s]) playFreqs(laneData[1].freqs, 0.15, 0.07, "sine");
-      if (laneData[2].clip[s]) playFreqs(laneData[2].freqs, 0.14, 0.07, "triangle");
-      if (laneData[3].clip[s]) playFreqs([587.33 + (s % 4) * 65], 0.13, 0.09, "sine");
-      if (laneData[4].clip[s]) playFreqs(laneData[4].freqs, 0.22, 0.09, "triangle");
-      if (laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.45);
-      if (laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.45);
-      if (laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.45);
+      if (laneData[0].clip[s]) playFreqs(laneData[0].freqs, 0.28, 0.055, "sine");
+      if (laneData[1].clip[s]) playFreqs(laneData[1].freqs, 0.26, 0.045, "sine");
+      if (laneData[2].clip[s]) playFreqs(laneData[2].freqs, 0.30, 0.045, "sine");
+      if (laneData[3].clip[s]) playFreqs([587.33 + (s % 4) * 65], 0.24, 0.05, "sine");
+      if (laneData[4].clip[s]) playFreqs(laneData[4].freqs, 0.34, 0.06, "sine");
+      if (laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.5);
+      if (laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.5);
+      if (laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.5);
     }
 
     document.getElementById("playBtn").onclick = () => {
