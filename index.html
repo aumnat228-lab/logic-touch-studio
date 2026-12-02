@@ -3,137 +3,162 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic Touch Studio — Smooth Audio + Drag Paint Edit</title>
+  <title>Logic × GarageBand Touch Studio — Easy Tap Range</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { margin: 0; background: #090b10; color: #f3f4f6; }
+    body { margin: 0; background: #0c0f16; color: #f8fafc; }
 
-    .topbar {
+    .logic-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: #141821; padding: 7px 9px; border-bottom: 1px solid #272e3f; flex-wrap: wrap;
+      background: linear-gradient(180deg, #1e2433, #141822);
+      padding: 7px 9px; border-bottom: 1px solid #2e374d; flex-wrap: wrap;
     }
     .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     button, label.btn-file, select {
-      background: #232938; color: #fff; border: 1px solid #394257;
-      border-radius: 6px; padding: 5px 8px; font-size: 11px; cursor: pointer; display: inline-block;
+      background: #232a3b; color: #f8fafc; border: 1px solid #3c4761;
+      border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer; display: inline-block;
     }
-    button.play { background: #16a34a; border-color: #22c55e; font-weight: 700; }
-    button.tab.active { background: #2563eb; border-color: #60a5fa; font-weight: 700; }
-    button.accent { background: #7c3aed; border-color: #a78bfa; font-weight: 700; }
-    button.mode-on { background: #0284c7; border-color: #38bdf8; font-weight: 700; }
-    button.rec-btn { background: #991b1b; border-color: #ef4444; font-weight: 700; }
-    button.rec-btn.recording { background: #dc2626; animation: pulse 1s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
-    label.btn-file { background: #0ea5e9; border-color: #38bdf8; color: #081018; font-weight: 700; }
+    button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; }
+    button.tab.active { background: #f97316; border-color: #fdba74; color: #111827; font-weight: 800; }
+    button.accent { background: #7c3aed; border-color: #c4b5fd; font-weight: 700; }
+    button.mode-on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+    button.rec-btn { background: #991b1b; border-color: #f87171; font-weight: 700; }
+    button.rec-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+    label.btn-file { background: #0ea5e9; border-color: #7dd3fc; color: #061018; font-weight: 800; }
     input[type="file"] { display: none; }
-    .lcd {
-      background: #07090d; border: 1px solid #2a3244; border-radius: 6px;
-      padding: 4px 8px; font-size: 11px; color: #93c5fd;
+
+    .logic-lcd {
+      background: #07090e; border: 1px solid #334155; border-radius: 7px;
+      padding: 4px 9px; font-size: 11px; color: #fb923c; font-weight: 700;
     }
 
     .panel { display: none; padding: 8px; }
     .panel.active { display: block; }
 
-    .proj-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar {
-      background: #121620; border: 1px solid #252d3f; border-radius: 8px;
-      padding: 6px 9px; margin-bottom: 6px; font-size: 11px;
+    .gb-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar {
+      background: #141925; border: 1px solid #283248; border-radius: 10px;
+      padding: 7px 9px; margin-bottom: 6px; font-size: 11px;
     }
-    .proj-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    .gb-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(249,115,22,0.16), rgba(14,165,233,0.12));
+      border-color: #3a4763; font-size: 12px;
+    }
+
     .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
     .rec-card {
-      background: #171d2b; border: 1px solid #2d384f; border-radius: 7px; padding: 7px;
+      background: #1a2130; border: 1px solid #303c54; border-radius: 9px; padding: 7px;
       display: flex; flex-direction: column; gap: 5px;
     }
     .rec-status { color: #94a3b8; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .mix-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-    .mix-card { background: #131824; border: 1px solid #283247; border-radius: 7px; padding: 6px; }
-    .m-active { background: #dc2626 !important; border-color: #f87171 !important; }
-    .s-active { background: #eab308 !important; color: #111 !important; border-color: #fde047 !important; font-weight: 700; }
+    .mix-card { background: #151b28; border: 1px solid #2b354b; border-radius: 9px; padding: 6px; }
+    .m-active { background: #dc2626 !important; border-color: #fca5a5 !important; }
+    .s-active { background: #eab308 !important; color: #111 !important; border-color: #fef08a !important; font-weight: 700; }
 
     .vocalcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .vc-on { background: #059669 !important; border-color: #34d399 !important; font-weight: 700; }
+    .vc-on { background: #059669 !important; border-color: #6ee7b7 !important; font-weight: 700; }
 
     .edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .chord-strip-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .chord-insert-btn { background: #1e293b; border-color: #475569; padding: 4px 8px; font-weight: 700; color: #e2e8f0; }
-    .audio-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #cbd5e1; }
+    .chord-insert-btn { background: #222b3d; border-color: #4b5c7d; padding: 5px 8px; font-weight: 700; color: #f1f5f9; }
+    .audio-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #e2e8f0; }
 
     .timeline-box {
-      background: #12161f; border: 1px solid #262e40; border-radius: 8px;
+      background: #10141e; border: 1px solid #2a3449; border-radius: 10px;
       padding: 6px; overflow-x: auto; touch-action: pan-y;
     }
     .ruler {
-      display: grid; grid-template-columns: 102px repeat(16, 26px); gap: 0;
+      display: grid; grid-template-columns: 104px repeat(16, 28px); gap: 0;
       font-size: 10px; color: #94a3b8; margin-bottom: 4px; width: max-content;
     }
     .t-lane {
-      display: grid; grid-template-columns: 102px repeat(16, 26px); gap: 0;
-      align-items: center; margin-bottom: 5px; width: max-content; touch-action: none;
+      display: grid; grid-template-columns: 104px repeat(16, 28px); gap: 0;
+      align-items: center; margin-bottom: 6px; width: max-content; touch-action: none;
     }
     .lane-hdr {
-      height: 34px; border-radius: 6px; background: #1e2433; border: 1px solid #323b50;
-      display: flex; align-items: center; gap: 4px; padding: 0 5px; font-size: 10px; font-weight: 700;
-      margin-right: 4px; cursor: pointer;
+      height: 36px; border-radius: 8px;
+      background: linear-gradient(180deg, #252d3f, #1a202e);
+      border: 1px solid #39445e;
+      display: flex; align-items: center; gap: 4px; padding: 0 6px;
+      font-size: 10px; font-weight: 700; margin-right: 4px; cursor: pointer;
     }
-    .lane-hdr.selected { outline: 2px solid #38bdf8; background: #243046; }
-    .r-badge { background: #dc2626; color: #fff; border-radius: 3px; padding: 1px 4px; font-size: 9px; }
+    .lane-hdr.selected { outline: 2px solid #fb923c; background: #2b241d; }
+    .r-badge { background: #ef4444; color: #fff; border-radius: 4px; padding: 1px 4px; font-size: 9px; font-weight: 800; }
 
     .clip-cell {
-      width: 26px; height: 34px; padding: 0; border-radius: 0; font-size: 9px;
-      background: #0d1118; border: 1px solid #1e2636; color: transparent; position: relative;
-      touch-action: none;
+      width: 28px; height: 36px; padding: 0; border-radius: 0; font-size: 10px;
+      background: #0c1018; border-top: 1px solid #1e2738; border-bottom: 1px solid #1e2738;
+      border-left: 1px dashed rgba(255,255,255,0.08); border-right: none;
+      color: transparent; position: relative; touch-action: none;
     }
-    .clip-cell.on { border-top-width: 2px; border-bottom-width: 2px; }
-    .clip-cell.on.clip-start { border-left-width: 2px; border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
-    .clip-cell.on.clip-end { border-right-width: 2px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
-    .clip-cell.on.clip-single { border-width: 2px; border-radius: 6px; }
+    .clip-cell.range-anchor { box-shadow: inset 0 0 0 2px #fde047 !important; z-index: 4; }
+    .clip-cell.on {
+      border-top: 2px solid rgba(255,255,255,0.7);
+      border-bottom: 2px solid rgba(255,255,255,0.7);
+      border-left: none; border-right: none;
+    }
+    .clip-cell.on.clip-start {
+      border-left: 2px solid rgba(255,255,255,0.9);
+      border-top-left-radius: 8px; border-bottom-left-radius: 8px;
+    }
+    .clip-cell.on.clip-end {
+      border-right: 2px solid rgba(255,255,255,0.9);
+      border-top-right-radius: 8px; border-bottom-right-radius: 8px;
+    }
+    .clip-cell.on.clip-single {
+      border: 2px solid rgba(255,255,255,0.9);
+      border-radius: 8px;
+    }
 
-    .clip-cell.on.c-pink { background: linear-gradient(180deg, #f472b6, #db2777); border-color: #fbcfe8; color: #fff; font-weight: 700; }
-    .clip-cell.on.c-orange { background: linear-gradient(180deg, #fb923c, #ea580c); border-color: #fed7aa; color: #111; font-weight: 700; }
-    .clip-cell.on.c-lime { background: linear-gradient(180deg, #bef264, #84cc16); border-color: #ecfccb; color: #111; font-weight: 700; }
-    .clip-cell.on.c-cyan { background: linear-gradient(180deg, #22d3ee, #0891b2); border-color: #a5f3fc; color: #081018; font-weight: 700; }
-    .clip-cell.on.c-violet { background: linear-gradient(180deg, #a78bfa, #7c3aed); border-color: #ddd6fe; color: #fff; font-weight: 700; }
-    .clip-cell.on.c-amber { background: linear-gradient(180deg, #fcd34d, #d97706); border-color: #fef3c7; color: #111; font-weight: 700; }
-    .clip-cell.on.c-rose { background: linear-gradient(180deg, #fb7185, #e11d48); border-color: #ffe4e6; color: #fff; font-weight: 700; }
-    .clip-cell.on.c-emerald { background: linear-gradient(180deg, #34d399, #059669); border-color: #d1fae5; color: #062016; font-weight: 700; }
+    .clip-cell.on.c-pink { background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; font-weight: 700; }
+    .clip-cell.on.c-orange { background: linear-gradient(180deg, #fb923c, #ea580c); color: #111; font-weight: 700; }
+    .clip-cell.on.c-lime { background: linear-gradient(180deg, #bef264, #84cc16); color: #111; font-weight: 700; }
+    .clip-cell.on.c-cyan { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #06131c; font-weight: 800; }
+    .clip-cell.on.c-violet { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; font-weight: 700; }
+    .clip-cell.on.c-amber { background: linear-gradient(180deg, #fcd34d, #d97706); color: #111; font-weight: 700; }
+    .clip-cell.on.c-rose { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; font-weight: 700; }
+    .clip-cell.on.c-emerald { background: linear-gradient(180deg, #34d399, #059669); color: #062016; font-weight: 700; }
 
     .clip-cell.on::after {
-      content: ""; position: absolute; left: 2px; right: 2px; bottom: 4px; height: 4px;
-      border-radius: 2px; background: rgba(255,255,255,0.45); pointer-events: none;
+      content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 4px;
+      background: rgba(255,255,255,0.45); pointer-events: none;
     }
     .clip-cell.cur { box-shadow: inset 0 0 0 2px #ffffff; z-index: 3; }
 
     .bottom-keys {
-      margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 72px;
+      margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; height: 76px;
     }
     .m-key {
-      background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8;
-      border-radius: 0 0 6px 6px; display: flex; align-items: flex-end; justify-content: center;
-      padding-bottom: 5px; font-size: 10px; font-weight: 700;
+      background: linear-gradient(180deg, #ffffff, #e2e8f0); color: #0f172a;
+      border: 1px solid #94a3b8; border-radius: 0 0 8px 8px;
+      display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 6px; font-size: 10px; font-weight: 800;
     }
-    .m-key:active, .m-key.hit { background: #93c5fd; }
+    .m-key:active, .m-key.hit { background: #fb923c; color: #111827; }
 
     .tube-head {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      background: #141923; border: 1px solid #283144; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
+      background: #151b28; border: 1px solid #2b354b; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px;
     }
     .tube-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px; }
-    .eq-card { background: #151a24; border: 1px solid #2b3447; border-radius: 9px; padding: 9px; }
+    .eq-card { background: #161c29; border: 1px solid #2e384f; border-radius: 9px; padding: 9px; }
     .eq-val { color: #fbbf24; font-weight: 700; margin: 3px 0; }
 
     .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
     .chord-pad {
-      background: #222734; border: 1px solid #3c4559; border-radius: 7px;
-      padding: 10px 4px; text-align: center; font-size: 12px; font-weight: 700;
+      background: #222b3d; border: 1px solid #3f4e6b; border-radius: 8px;
+      padding: 11px 4px; text-align: center; font-size: 12px; font-weight: 700;
     }
-    .chord-pad.minor { background: #1c2230; color: #cbd5e1; }
-    .chord-pad:active, .chord-pad.hit { background: #2563eb; color: #fff; }
+    .chord-pad.minor { background: #1a2130; color: #cbd5e1; }
+    .chord-pad:active, .chord-pad.hit { background: #f97316; color: #111827; }
 
     .drum-layout { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
-    .vel-box { background: #171b24; border: 1px solid #2f3748; border-radius: 8px; padding: 6px 2px; text-align: center; font-size: 10px; }
+    .vel-box { background: #171d2a; border: 1px solid #303b52; border-radius: 9px; padding: 6px 2px; text-align: center; font-size: 10px; }
     .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-    .drum-pad { border-radius: 9px; padding: 15px 6px; text-align: center; font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2); }
+    .drum-pad { border-radius: 10px; padding: 15px 6px; text-align: center; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,0.22); }
     .drum-pad:active, .drum-pad.hit { filter: brightness(1.35); }
     .p-pink { background: #a21caf; }
     .p-blue { background: #0284c7; }
@@ -152,17 +177,17 @@
       transform: translate(-50%, -50%); left: 50%; top: 50%;
     }
     .rep-col {
-      background: #171b24; border: 1px solid #343c4e; border-radius: 12px;
+      background: #171d2a; border: 1px solid #343f57; border-radius: 12px;
       padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
     }
     .phat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
-    .phat-card { background: #171b24; border: 1px solid #30384a; border-radius: 9px; padding: 10px; }
-    input[type="range"] { width: 100%; accent-color: #38bdf8; }
+    .phat-card { background: #171d2a; border: 1px solid #303b52; border-radius: 9px; padding: 10px; }
+    input[type="range"] { width: 100%; accent-color: #fb923c; }
   </style>
 </head>
 <body>
 
-  <div class="topbar">
+  <div class="logic-topbar">
     <div class="row">
       <button id="playBtn" class="play">▶ Play</button>
       <button id="stopBtn">■ Stop</button>
@@ -178,14 +203,14 @@
       <button class="tab" onclick="switchTab('remix', this)">🎛️ Remix FX</button>
       <button class="tab" onclick="switchTab('phat', this)">🔥 Phat FX</button>
     </div>
-    <div class="lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
+    <div class="logic-lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
   </div>
 
   <div id="tab-arrange" class="panel active">
-    <div class="proj-banner">
-      <strong>Lil Baby Type Beat • จิ้มลากเป็นแถว + เสียง MP3/WAV ปกติ</strong>
+    <div class="gb-banner">
+      <strong>LOGIC × GARAGEBAND STUDIO • แตะต้น-ปลาย หรือกดปุ่มวางยาวง่ายสุด</strong>
       <div class="row">
-        <button onclick="loadBeatPreset('long')">คลิปยาวสไตล์บีท</button>
+        <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
         <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
       </div>
     </div>
@@ -243,17 +268,18 @@
 
     <div class="edit-toolbar">
       <div class="row">
-        <button id="paintModeBtn" class="mode-on" onclick="setDragMode('paint')">✏️ จิ้มลากวางแถว</button>
-        <button id="eraseModeBtn" onclick="setDragMode('erase')">🧽 จิ้มลากลบแถว</button>
-        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); renderLanes();"></select>
+        <button id="paintModeBtn" class="mode-on" onclick="setDragMode('paint')">✏️ วางแถว</button>
+        <button id="eraseModeBtn" onclick="setDragMode('erase')">🧽 ลบแถว</button>
+        <button id="rangeModeBtn" onclick="setDragMode('range')">📍 แตะต้น-ปลาย</button>
+        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes();"></select>
+        <button class="accent" onclick="fillLane()">ยาวทั้งแทร็ก</button>
         <button onclick="copyLane()">Copy</button>
         <button onclick="pasteLane()">Paste</button>
         <button onclick="cutLane()">Cut</button>
         <button onclick="shiftLane(-1)">◀ เลื่อน</button>
         <button onclick="shiftLane(1)">เลื่อน ▶</button>
-        <button class="accent" onclick="fillLane()">เติมเต็ม</button>
       </div>
-      <div id="editStatus" style="color:#93c5fd;">แตะค้างแล้วลากนิ้วผ่านช่องได้เป็นแถว</div>
+      <div id="editStatus" style="color:#fb923c;">จิ้มช่องเริ่มต้นแล้วจิ้มช่องปลายทาง หรือกด "ยาวทั้งแทร็ก" ได้เลย</div>
     </div>
 
     <div class="chord-strip-bar">
@@ -263,9 +289,10 @@
 
     <div class="audio-bar">
       <div>ไฟล์เสียง: <strong id="audioFileName">ยังไม่ได้โหลด MP3/WAV</strong></div>
-      <div class="row" style="min-width:140px;">
+      <div class="row">
+        <button class="accent" onclick="placeAudioFullTrack()">วางยาวลงแทร็ก MP3/WAV</button>
         <span>ระดับเสียง MP3/WAV</span>
-        <input id="audioVolSlider" type="range" min="0" max="100" value="85" style="width:90px;"
+        <input id="audioVolSlider" type="range" min="0" max="100" value="85" style="width:85px;"
           oninput="updateAudioVolume(this.value / 100);" />
       </div>
     </div>
@@ -425,7 +452,6 @@
     const bpm = 80;
     let repeatMult = 1;
 
-    // ตัวแปรเล่นไฟล์ MP3/WAV แบบต่อเนื่องไม่เพี้ยน
     let importedBuffer = null;
     let continuousSource = null;
     let continuousGain = null;
@@ -434,10 +460,11 @@
     let continuousHighEq = null;
     let audioTrackVol = 0.85;
 
-    // โหมดจิ้มลากเป็นแถว
-    let dragMode = "paint"; // "paint" | "erase"
+    // โหมดแก้ไข: "paint" | "erase" | "range"
+    let dragMode = "paint";
     let isDraggingClip = false;
     let dragTargetVal = 1;
+    let rangeStart = null;
 
     let vocalCutEnabled = false;
     let vcFreq = 1200;
@@ -476,19 +503,36 @@
       { name: "SONGSTA 1", cls: "c-pink",    label: "Piano Loop", clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [261.63, 329.63, 392.00] },
       { name: "SONGSTA 2", cls: "c-orange",  label: "Lead Hook",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [392.00, 493.88] },
       { name: "SONGSTA 3", cls: "c-lime",    label: "Synth Pad",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [523.25] },
-      { name: "LEAD",      cls: "c-pink",    label: "Top Lead",   clip: [0,0,0,0,0,0,0,0, 1,1,1,1,0,0,1,1], freqs: [587.33] },
-      { name: "CHORDS",    cls: "c-violet",  label: "Chord C",    clip: [1,1,1,1,0,0,0,0, 1,1,1,1,0,0,0,0], freqs: [261.63, 329.63, 392.00] },
+      { name: "LEAD",      cls: "c-pink",    label: "Top Lead",   clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], freqs: [587.33] },
+      { name: "CHORDS",    cls: "c-violet",  label: "Chord C",    clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [261.63, 329.63, 392.00] },
       { name: "REC แคน",   cls: "c-amber",   label: "Khaen Rec",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], recKey: "khaen" },
-      { name: "REC ร้อง",   cls: "c-rose",    label: "Vocal Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,1,1,1,1,1,1], recKey: "vocal" },
+      { name: "REC ร้อง",   cls: "c-rose",    label: "Vocal Rec",  clip: [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1], recKey: "vocal" },
       { name: "REC กลอง",   cls: "c-emerald", label: "Drums Rec",  clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], recKey: "drums" },
       { name: "MP3/WAV",   cls: "c-cyan",    label: "Audio Track",clip: [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1], freqs: [] },
     ];
 
     window.setDragMode = (mode) => {
       dragMode = mode;
+      rangeStart = null;
       document.getElementById("paintModeBtn").classList.toggle("mode-on", mode === "paint");
       document.getElementById("eraseModeBtn").classList.toggle("mode-on", mode === "erase");
-      setEditMsg(mode === "paint" ? "โหมดจิ้มลากวางแถว" : "โหมดจิ้มลากลบแถว");
+      document.getElementById("rangeModeBtn").classList.toggle("mode-on", mode === "range");
+      if (mode === "range") {
+        setEditMsg("โหมดแตะต้น-ปลาย: จิ้มช่องแรก แล้วจิ้มช่องสุดท้าย");
+      } else if (mode === "paint") {
+        setEditMsg("โหมดวางแถว: แตะหรือลากผ่านช่องเพื่อเปิดแถบ");
+      } else {
+        setEditMsg("โหมดลบแถว: แตะหรือลากผ่านช่องเพื่อลบแถบ");
+      }
+      renderLanes();
+    };
+
+    window.placeAudioFullTrack = () => {
+      selectedLaneIdx = 8;
+      editTrackSelect.value = 8;
+      laneData[8].clip.fill(1);
+      renderLanes();
+      setEditMsg("วางแถบยาวลงแทร็ก MP3/WAV เรียบร้อย");
     };
 
     window.addEventListener("pointerup", () => {
@@ -498,11 +542,32 @@
       }
     });
 
-    function applyCellDrag(laneIdx, sIdx, forceVal = null) {
+    function handleCellTapOrDrag(laneIdx, sIdx, isInitialDown) {
       selectedLaneIdx = laneIdx;
       editTrackSelect.value = laneIdx;
-      const nextVal = forceVal !== null ? forceVal : (dragMode === "paint" ? 1 : 0);
-      laneData[laneIdx].clip[sIdx] = nextVal;
+
+      if (dragMode === "range") {
+        if (!isInitialDown) return;
+        if (rangeStart === null || rangeStart.lane !== laneIdx) {
+          rangeStart = { lane: laneIdx, step: sIdx };
+          renderLanes();
+          setEditMsg(`เลือกจุดเริ่มต้นช่อง ${sIdx + 9} แล้ว — จิ้มช่องปลายทางได้เลย`);
+        } else {
+          const from = Math.min(rangeStart.step, sIdx);
+          const to = Math.max(rangeStart.step, sIdx);
+          for (let k = from; k <= to; k++) laneData[laneIdx].clip[k] = 1;
+          rangeStart = null;
+          renderLanes();
+          setEditMsg(`เชื่อมแถบยาวช่อง ${from + 9} ถึง ${to + 9} แล้ว`);
+        }
+        return;
+      }
+
+      if (isInitialDown) {
+        const currentVal = Boolean(laneData[laneIdx].clip[sIdx]);
+        dragTargetVal = dragMode === "erase" ? 0 : (currentVal ? 0 : 1);
+      }
+      laneData[laneIdx].clip[sIdx] = dragTargetVal;
       renderLanes();
     }
 
@@ -720,7 +785,7 @@
     window.fillLane = () => {
       laneData[selectedLaneIdx].clip.fill(1);
       renderLanes();
-      setEditMsg(`เติมเต็ม ${laneData[selectedLaneIdx].name} แล้ว`);
+      setEditMsg(`เปิดยาวเต็มแทร็ก ${laneData[selectedLaneIdx].name} แล้ว`);
     };
 
     const quickChordList = [
@@ -740,11 +805,10 @@
         const chordLane = laneData[4];
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
-        const start = step % 16;
-        for (let k = 0; k < 4; k++) chordLane.clip[(start + k) % 16] = 1;
+        chordLane.clip.fill(1);
         playFreqs(qc.freqs, 0.45, 0.15 * vel, "triangle");
         renderLanes();
-        setEditMsg(`วางคอร์ด ${qc.name} ที่สเต็ป ${start + 1}`);
+        setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
       };
       quickChordsEl.appendChild(btn);
     });
@@ -758,6 +822,9 @@
         const arrBuf = await file.arrayBuffer();
         importedBuffer = await audioCtx.decodeAudioData(arrBuf);
         document.getElementById("audioFileName").textContent = `${file.name} (${importedBuffer.duration.toFixed(1)}s)`;
+        laneData[8].clip.fill(1);
+        renderLanes();
+        setEditMsg(`โหลดเพลงแล้วและวางยาวลงแทร็ก MP3/WAV อัตโนมัติ`);
         if (timer) startContinuousAudio();
       } catch (err) {
         document.getElementById("audioFileName").textContent = "โหลดไฟล์ไม่สำเร็จ ลองเลือก MP3/WAV อื่นครับ";
@@ -786,8 +853,9 @@
         hdr.onclick = () => {
           selectedLaneIdx = idx;
           editTrackSelect.value = idx;
+          rangeStart = null;
           renderLanes();
-          setEditMsg(`เลือกแทร็ก ${ln.name}`);
+          setEditMsg(`เลือกแทร็ก ${ln.name} แล้ว — กด "ยาวทั้งแทร็ก" ได้เลย`);
         };
         row.appendChild(hdr);
 
@@ -796,6 +864,7 @@
           const isOn = Boolean(ln.clip[s]);
           const prevOn = s > 0 && Boolean(ln.clip[s - 1]);
           const nextOn = s < 15 && Boolean(ln.clip[s + 1]);
+          const isAnchor = rangeStart && rangeStart.lane === idx && rangeStart.step === s;
 
           let edgeCls = "";
           if (isOn) {
@@ -804,21 +873,20 @@
             else if (prevOn && !nextOn) edgeCls = "clip-end";
           }
 
-          b.className = `clip-cell ${ln.cls} ${isOn ? "on " + edgeCls : ""}`;
+          b.className = `clip-cell ${ln.cls} ${isOn ? "on " + edgeCls : ""} ${isAnchor ? "range-anchor" : ""}`;
           b.dataset.lane = idx;
           b.dataset.step = s;
           b.textContent = (!prevOn && isOn) ? ln.label : "•";
 
           b.onpointerdown = (e) => {
             e.preventDefault();
-            isDraggingClip = true;
-            dragTargetVal = dragMode === "erase" ? 0 : (isOn ? 0 : 1);
-            applyCellDrag(idx, s, dragTargetVal);
+            if (dragMode !== "range") isDraggingClip = true;
+            handleCellTapOrDrag(idx, s, true);
           };
 
           b.onpointerenter = () => {
-            if (isDraggingClip) {
-              applyCellDrag(idx, s, dragTargetVal);
+            if (isDraggingClip && dragMode !== "range") {
+              handleCellTapOrDrag(idx, s, false);
             }
           };
 
@@ -833,15 +901,7 @@
       if (mode === "clear") {
         laneData.forEach(l => l.clip.fill(0));
       } else {
-        laneData[0].clip = [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1];
-        laneData[1].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1];
-        laneData[2].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1];
-        laneData[3].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,0,0,1,1];
-        laneData[4].clip = [1,1,1,1,0,0,0,0, 1,1,1,1,0,0,0,0];
-        laneData[5].clip = [0,0,0,0,0,0,0,0, 1,1,1,1,1,1,1,1];
-        laneData[6].clip = [0,0,0,0,0,0,0,0, 0,0,1,1,1,1,1,1];
-        laneData[7].clip = [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1];
-        laneData[8].clip = [1,1,1,1,1,1,1,1, 1,1,1,1,1,1,1,1];
+        laneData.forEach(l => l.clip.fill(1));
       }
       renderLanes();
     };
@@ -1023,7 +1083,6 @@
       if (laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.45);
       if (laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.45);
       if (laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.45);
-      // แทร็ก MP3/WAV เล่นต่อเนื่องจาก continuousSource แล้ว จึงไม่ต้องสับท่อนซ้ำตรงนี้
     }
 
     document.getElementById("playBtn").onclick = () => {
