@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Logic Touch Pads + Chord Keyboard + Remix FX (Android)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body { margin: 0; background: #0b0d12; color: #f3f4f6; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: #161922; padding: 8px 10px; border-bottom: 1px solid #2a2f3d; flex-wrap: wrap;
+    }
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    button {
+      background: #252a37; color: #fff; border: 1px solid #3c4457;
+      border-radius: 7px; padding: 6px 10px; font-size: 12px; cursor: pointer;
+    }
+    button.play { background: #16a34a; border-color: #22c55e; font-weight: 700; }
+    button.rec { background: #dc2626; border-color: #f87171; }
+    button.tab.active { background: #2563eb; border-color: #60a5fa; font-weight: 700; }
+    .lcd {
+      background: #080a0e; border: 1px solid #2b3242; border-radius: 7px;
+      padding: 5px 10px; font-size: 12px; color: #93c5fd;
+    }
+
+    .panel { display: none; padding: 10px; }
+    .panel.active { display: block; }
+
+    /* 1) Chord Strips + Piano (00:02 - 00:23) */
+    .chord-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px;
+    }
+    .chord-pad {
+      background: #222734; border: 1px solid #3c4559; border-radius: 7px;
+      padding: 12px 4px; text-align: center; font-size: 12px; font-weight: 700;
+    }
+    .chord-pad.minor { background: #1c2230; color: #cbd5e1; }
+    .chord-pad:active, .chord-pad.hit { background: #2563eb; color: #fff; transform: scale(0.97); }
+
+    .piano-keys {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; height: 115px;
+    }
+    .white-key {
+      background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8;
+      border-radius: 0 0 8px 8px; display: flex; align-items: flex-end; justify-content: center;
+      padding-bottom: 8px; font-weight: 700; font-size: 12px;
+    }
+    .white-key:active, .white-key.hit { background: #93c5fd; }
+
+    /* 2) Drum Pads 12 ช่อง (00:04, 00:15) */
+    .drum-layout { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
+    .vel-box {
+      background: #171b24; border: 1px solid #2f3748; border-radius: 8px;
+      padding: 6px 2px; text-align: center; font-size: 10px;
+    }
+    .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .drum-pad {
+      border-radius: 9px; padding: 16px 6px; text-align: center;
+      font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .drum-pad:active, .drum-pad.hit { filter: brightness(1.35); transform: scale(0.96); }
+    .p-pink { background: #a21caf; }
+    .p-blue { background: #0284c7; }
+    .p-amber { background: #d97706; }
+    .p-teal { background: #0d9488; }
+
+    /* 3) Remix FX XY Touch Pad + Repeater (00:29 - 00:34) */
+    .remix-wrap { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
+    .xy-pad {
+      height: 190px; background: linear-gradient(135deg, #581c87, #86198f);
+      border: 2px solid #d946ef; border-radius: 12px; position: relative;
+      display: flex; align-items: center; justify-content: center; touch-action: none;
+    }
+    .xy-dot {
+      width: 24px; height: 24px; border-radius: 50%; background: #fdf4ff;
+      box-shadow: 0 0 16px #f0abfc; position: absolute; pointer-events: none;
+      transform: translate(-50%, -50%); left: 50%; top: 50%;
+    }
+    .rep-col {
+      background: #171b24; border: 1px solid #343c4e; border-radius: 12px;
+      padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+
+    /* 4) Phat FX (00:26) */
+    .phat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
+    .phat-card { background: #171b24; border: 1px solid #30384a; border-radius: 9px; padding: 10px; }
+    input[type="range"] { width: 100%; accent-color: #d946ef; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="row">
+      <button id="playLoopBtn" class="play">▶ Loop Groove</button>
+      <button id="stopLoopBtn">■ Stop</button>
+      <button class="tab active" onclick="switchTab('keys', this)">🎹 Chords & Keys</button>
+      <button class="tab" onclick="switchTab('drums', this)">🥁 Drum Pads</button>
+      <button class="tab" onclick="switchTab('remix', this)">🎛️ Remix FX</button>
+      <button class="tab" onclick="switchTab('phat', this)">🔥 Phat FX</button>
+    </div>
+    <div class="lcd" id="lcd">140.0 BPM | C maj | Touch Ready</div>
+  </div>
+
+  <!-- TAB 1: Chord Strips + Piano -->
+  <div id="tab-keys" class="panel active">
+    <div style="font-size:11px; color:#9ca3af; margin-bottom:6px;">แถบคอร์ดด้านบน (แตะเล่นคอร์ด)</div>
+    <div class="chord-grid" id="minorRow"></div>
+    <div class="chord-grid" id="majorRow"></div>
+    <div style="font-size:11px; color:#9ca3af; margin:8px 0 6px;">คีย์บอร์ดเปียโน (แตะเล่นเมโลดี้)</div>
+    <div class="piano-keys" id="pianoKeys"></div>
+  </div>
+
+  <!-- TAB 2: Drum Pads 12 ช่อง -->
+  <div id="tab-drums" class="panel">
+    <div class="drum-layout">
+      <div class="vel-box">
+        <div>Vel</div>
+        <strong id="velVal">90%</strong>
+        <input type="range" min="20" max="100" value="90" style="writing-mode: vertical-lr; direction: rtl; height: 130px;"
+          oninput="vel = this.value / 100; document.getElementById('velVal').textContent = this.value + '%';" />
+      </div>
+      <div class="pads-grid" id="drumPads"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: Remix FX (Filter XY + Repeater) -->
+  <div id="tab-remix" class="panel">
+    <div class="remix-wrap">
+      <div class="xy-pad" id="xyPad">
+        <div style="text-align:center; pointer-events:none;">
+          <strong>FILTER X/Y PAD</strong><br><small>ลากนิ้วบนพื้นที่สีม่วงขณะเปิด Loop</small>
+        </div>
+        <div class="xy-dot" id="xyDot"></div>
+      </div>
+      <div class="rep-col">
+        <div style="font-size:11px; text-align:center;"><strong>Repeater</strong></div>
+        <button onclick="setRepeat(1)">Off (1x)</button>
+        <button onclick="setRepeat(2)">1/8 (2x)</button>
+        <button onclick="setRepeat(4)">1/16 (4x)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: Phat FX -->
+  <div id="tab-phat" class="panel">
+    <div class="phat-grid">
+      <div class="phat-card">
+        <strong>BANDPASS Filter</strong>
+        <div id="bpLbl" style="color:#9ca3af;">800 Hz</div>
+        <input type="range" min="150" max="4000" value="800" oninput="bpFreq = Number(this.value); document.getElementById('bpLbl').textContent = this.value + ' Hz';" />
+      </div>
+      <div class="phat-card">
+        <strong>DISTORTION / Drive</strong>
+        <div id="driveLbl" style="color:#9ca3af;">25%</div>
+        <input type="range" min="0" max="100" value="25" oninput="driveAmt = this.value / 100; document.getElementById('driveLbl').textContent = this.value + '%';" />
+      </div>
+      <div class="phat-card">
+        <strong>BASS ENHANCER</strong>
+        <div id="bassEnhLbl" style="color:#9ca3af;">60%</div>
+        <input type="range" min="0" max="100" value="60" oninput="bassEnh = this.value / 100; document.getElementById('bassEnhLbl').textContent = this.value + '%';" />
+      </div>
+      <div class="phat-card">
+        <strong>LFO Cutoff Depth</strong>
+        <div id="lfoLbl" style="color:#9ca3af;">30%</div>
+        <input type="range" min="0" max="100" value="30" oninput="lfoDepth = this.value / 100; document.getElementById('lfoLbl').textContent = this.value + '%';" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let loopTimer = null;
+    let step = 0;
+    const bpm = 140;
+
+    let vel = 0.9;
+    let bpFreq = 800;
+    let driveAmt = 0.25;
+    let bassEnh = 0.6;
+    let lfoDepth = 0.3;
+    let filterCutoff = 2200;
+    let filterRes = 2;
+    let repeatMult = 1;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    window.switchTab = (name, btn) => {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(`tab-${name}`).classList.add("active");
+      btn.classList.add("active");
+    };
+
+    // Build Chord Strips (Dm, Em, Fm, Gm, Am, Bm, Cm + Major)
+    const chordsData = [
+      { name: "Dm", freqs: [293.66, 349.23, 440.00], minor: true },
+      { name: "Em", freqs: [329.63, 392.00, 493.88], minor: true },
+      { name: "Fm", freqs: [349.23, 415.30, 523.25], minor: true },
+      { name: "Gm", freqs: [392.00, 466.16, 587.33], minor: true },
+      { name: "Am", freqs: [220.00, 261.63, 329.63], minor: true },
+      { name: "Bm", freqs: [246.94, 293.66, 369.99], minor: true },
+      { name: "Cm", freqs: [261.63, 311.13, 392.00], minor: true },
+      { name: "C", freqs: [261.63, 329.63, 392.00], minor: false },
+      { name: "D", freqs: [293.66, 369.99, 440.00], minor: false },
+      { name: "E", freqs: [329.63, 415.30, 493.88], minor: false },
+      { name: "F", freqs: [349.23, 440.00, 523.25], minor: false },
+      { name: "G", freqs: [392.00, 493.88, 587.33], minor: false },
+      { name: "A", freqs: [220.00, 277.18, 329.63], minor: false },
+      { name: "B", freqs: [246.94, 311.13, 369.99], minor: false },
+    ];
+
+    const minorRow = document.getElementById("minorRow");
+    const majorRow = document.getElementById("majorRow");
+    chordsData.forEach(c => {
+      const el = document.createElement("div");
+      el.className = `chord-pad ${c.minor ? "minor" : ""}`;
+      el.textContent = c.name;
+      el.onpointerdown = () => {
+        el.classList.add("hit");
+        playToneChord(c.freqs, 0.55);
+        document.getElementById("lcd").textContent = `140.0 BPM | Chord: ${c.name}`;
+        setTimeout(() => el.classList.remove("hit"), 150);
+      };
+      (c.minor ? minorRow : majorRow).appendChild(el);
+    });
+
+    // Build Piano Keys (C4 to C5)
+    const keys = [
+      { n: "C4", f: 261.63 }, { n: "D4", f: 293.66 }, { n: "E4", f: 329.63 }, { n: "F4", f: 349.23 },
+      { n: "G4", f: 392.00 }, { n: "A4", f: 440.00 }, { n: "B4", f: 493.88 }, { n: "C5", f: 523.25 }
+    ];
+    const pianoKeys = document.getElementById("pianoKeys");
+    keys.forEach(k => {
+      const el = document.createElement("div");
+      el.className = "white-key";
+      el.textContent = k.n;
+      el.onpointerdown = () => {
+        el.classList.add("hit");
+        playToneChord([k.f], 0.35);
+        setTimeout(() => el.classList.remove("hit"), 140);
+      };
+      pianoKeys.appendChild(el);
+    });
+
+    // Build 12 Drum Pads (เหมือนในวิดีโอ)
+    const pads = [
+      { name: "Perc 5", cls: "p-blue", type: "perc" },
+      { name: "Crash", cls: "p-blue", type: "hat" },
+      { name: "Snare 1", cls: "p-blue", type: "snare" },
+      { name: "Ride", cls: "p-blue", type: "hat" },
+      { name: "Hi-Hat 2", cls: "p-blue", type: "hat" },
+      { name: "Tom High", cls: "p-blue", type: "tomH" },
+      { name: "Hi-Hat Open", cls: "p-blue", type: "hatOpen" },
+      { name: "Cowbell", cls: "p-blue", type: "cow" },
+      { name: "Kick 1", cls: "p-pink", type: "kick" },
+      { name: "Snare 2", cls: "p-teal", type: "snare" },
+      { name: "Bass 1", cls: "p-amber", type: "bass" },
+      { name: "Clap 1", cls: "p-teal", type: "clap" },
+    ];
+    const drumPads = document.getElementById("drumPads");
+    pads.forEach(p => {
+      const el = document.createElement("div");
+      el.className = `drum-pad ${p.cls}`;
+      el.textContent = p.name;
+      el.onpointerdown = () => {
+        el.classList.add("hit");
+        triggerDrum(p.type);
+        document.getElementById("lcd").textContent = `140.0 BPM | Pad: ${p.name}`;
+        setTimeout(() => el.classList.remove("hit"), 120);
+      };
+      drumPads.appendChild(el);
+    });
+
+    function playToneChord(freqs, dur) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      freqs.forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const flt = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = driveAmt > 0.4 ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(Math.min(filterCutoff, bpFreq * 2.5), now);
+        flt.Q.setValueAtTime(filterRes, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.14 * vel, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
+      });
+    }
+
+    function triggerDrum(type) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const flt = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      flt.type = "lowpass";
+      flt.frequency.setValueAtTime(filterCutoff, now);
+      flt.Q.setValueAtTime(filterRes, now);
+
+      if (type === "kick") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.13);
+        gain.gain.setValueAtTime(0.45 * vel * (0.7 + bassEnh * 0.5), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      } else if (type === "snare" || type === "clap") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(95, now + 0.1);
+        gain.gain.setValueAtTime(0.28 * vel, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      } else if (type === "bass") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(65.41, now);
+        gain.gain.setValueAtTime(0.26 * vel * (0.7 + bassEnh * 0.5), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      } else {
+        osc.type = "square";
+        osc.frequency.setValueAtTime(type === "cow" ? 560 : 950, now);
+        gain.gain.setValueAtTime(0.1 * vel, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === "hatOpen" ? 0.18 : 0.05));
+      }
+
+      osc.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+
+    // Remix FX XY Pad touch handling
+    const xyPad = document.getElementById("xyPad");
+    const xyDot = document.getElementById("xyDot");
+    function updateXY(e) {
+      const rect = xyPad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      xyDot.style.left = `${x * 100}%`;
+      xyDot.style.top = `${y * 100}%`;
+      filterCutoff = 200 + x * 4800;
+      filterRes = 1 + (1 - y) * 10;
+      document.getElementById("lcd").textContent = `Filter: ${Math.round(filterCutoff)}Hz | Q: ${filterRes.toFixed(1)}`;
+    }
+    xyPad.onpointerdown = (e) => { xyPad.setPointerCapture(e.pointerId); updateXY(e); };
+    xyPad.onpointermove = (e) => { if (e.buttons > 0) updateXY(e); };
+
+    window.setRepeat = (mult) => {
+      repeatMult = mult;
+      if (loopTimer) {
+        clearInterval(loopTimer);
+        loopTimer = null;
+        document.getElementById("playLoopBtn").click();
+      }
+    };
+
+    // Loop Groove (140 BPM)
+    document.getElementById("playLoopBtn").onclick = () => {
+      if (loopTimer) return;
+      ensureAudio();
+      const baseMs = ((60 / bpm) / 2) * 1000 / repeatMult;
+      const tick = () => {
+        const s = step % 8;
+        if (s === 0 || s === 4 || s === 6) triggerDrum("kick");
+        if (s === 2 || s === 6) triggerDrum("snare");
+        triggerDrum("hat");
+        if (s === 0) playToneChord([261.63, 329.63, 392.00], 0.35);
+        if (s === 4) playToneChord([220.00, 261.63, 329.63], 0.35);
+        step += 1;
+      };
+      tick();
+      loopTimer = setInterval(tick, baseMs);
+    };
+
+    document.getElementById("stopLoopBtn").onclick = () => {
+      clearInterval(loopTimer);
+      loopTimer = null;
+      step = 0;
+    };
+  </script>
+</body>
+</html>
