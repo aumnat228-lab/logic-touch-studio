@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic Touch Studio — Timeline + Tube EQ</title>
+  <title>Logic Touch Studio — MP3/WAV + Timeline + Tube EQ</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
     body { margin: 0; background: #090b10; color: #f3f4f6; }
@@ -13,12 +13,14 @@
       background: #141821; padding: 7px 9px; border-bottom: 1px solid #272e3f; flex-wrap: wrap;
     }
     .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
-    button {
+    button, label.btn-file {
       background: #232938; color: #fff; border: 1px solid #394257;
-      border-radius: 6px; padding: 5px 8px; font-size: 11px; cursor: pointer;
+      border-radius: 6px; padding: 5px 8px; font-size: 11px; cursor: pointer; display: inline-block;
     }
     button.play { background: #16a34a; border-color: #22c55e; font-weight: 700; }
     button.tab.active { background: #2563eb; border-color: #60a5fa; font-weight: 700; }
+    label.btn-file { background: #0ea5e9; border-color: #38bdf8; color: #081018; font-weight: 700; }
+    input[type="file"] { display: none; }
     .lcd {
       background: #07090d; border: 1px solid #2a3244; border-radius: 6px;
       padding: 4px 8px; font-size: 11px; color: #93c5fd;
@@ -27,11 +29,15 @@
     .panel { display: none; padding: 8px; }
     .panel.active { display: block; }
 
-    /* ไทม์ไลน์ที่วางเพลงแนวนอน */
     .proj-banner {
       display: flex; justify-content: space-between; align-items: center;
       background: #121620; border: 1px solid #252d3f; border-radius: 8px;
       padding: 6px 10px; margin-bottom: 8px; font-size: 12px; gap: 8px; flex-wrap: wrap;
+    }
+    .audio-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #111827; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 6px 10px; margin-bottom: 8px; font-size: 11px; color: #cbd5e1;
     }
     .timeline-box {
       background: #151922; border: 1px solid #262e40; border-radius: 8px;
@@ -60,9 +66,9 @@
     .clip-cell.on.c-pink { background: #d946ef; border-color: #f5d0fe; color: #fff; font-weight: 700; }
     .clip-cell.on.c-orange { background: #f97316; border-color: #fdba74; color: #111; font-weight: 700; }
     .clip-cell.on.c-lime { background: #a3e635; border-color: #d9f99d; color: #111; font-weight: 700; }
+    .clip-cell.on.c-cyan { background: #06b6d4; border-color: #67e8f9; color: #081018; font-weight: 700; }
     .clip-cell.cur { outline: 2px solid #ffffff; z-index: 2; }
 
-    /* คีย์บอร์ดเปียโนด้านล่าง */
     .bottom-keys {
       margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 72px;
     }
@@ -73,7 +79,6 @@
     }
     .m-key:active, .m-key.hit { background: #93c5fd; }
 
-    /* Tube EQ Panel (ตามภาพ 1000019352.jpg) */
     .tube-head {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
       background: #141923; border: 1px solid #283144; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
@@ -86,7 +91,6 @@
     }
     .eq-val { color: #fbbf24; font-weight: 700; margin: 3px 0; }
 
-    /* แท็บคอร์ด กลอง Remix Phat */
     .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
     .chord-pad {
       background: #222734; border: 1px solid #3c4559; border-radius: 7px;
@@ -131,6 +135,10 @@
     <div class="row">
       <button id="playBtn" class="play">▶ Play</button>
       <button id="stopBtn">■ Stop</button>
+      <label class="btn-file">
+        + โหลด MP3/WAV
+        <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav" />
+      </label>
       <button class="tab active" onclick="switchTab('arrange', this)">🎼 แทร็ก/วางเพลง</button>
       <button class="tab" onclick="switchTab('tube', this)">🎚️ Tube EQ</button>
       <button class="tab" onclick="switchTab('keys', this)">🎹 คอร์ด</button>
@@ -141,13 +149,22 @@
     <div class="lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
   </div>
 
-  <!-- TAB 1: แทร็ก + ไทม์ไลน์วางเพลง -->
+  <!-- TAB 1: แทร็ก + ไทม์ไลน์วางเพลง + แทร็ก MP3/WAV -->
   <div id="tab-arrange" class="panel active">
     <div class="proj-banner">
-      <strong>Lil Baby Type Beat • SONGSTA... & LEAD</strong>
+      <strong>Lil Baby Type Beat • SONGSTA..., LEAD & AUDIO</strong>
       <div class="row">
         <button onclick="loadBeatPreset('songsta')">แพทเทิร์นแทร็ก</button>
         <button onclick="loadBeatPreset('clear')">ล้างบล็อก</button>
+      </div>
+    </div>
+
+    <div class="audio-bar">
+      <div>ไฟล์เสียง: <strong id="audioFileName">ยังไม่ได้โหลด MP3/WAV</strong></div>
+      <div class="row" style="min-width:140px;">
+        <span>ระดับเสียง MP3/WAV</span>
+        <input type="range" min="0" max="100" value="85" style="width:90px;"
+          oninput="audioTrackVol = this.value / 100;" />
       </div>
     </div>
 
@@ -159,7 +176,7 @@
     <div class="bottom-keys" id="bottomKeys"></div>
   </div>
 
-  <!-- TAB 2: TUBE EQ (Program EQ + Silky Tube Output) -->
+  <!-- TAB 2: TUBE EQ -->
   <div id="tab-tube" class="panel">
     <div class="tube-head">
       <div>
@@ -282,6 +299,11 @@
     const bpm = 80;
     let repeatMult = 1;
 
+    // ตัวแปรสำหรับไฟล์ MP3 / WAV
+    let importedBuffer = null;
+    let activeAudioSource = null;
+    let audioTrackVol = 0.85;
+
     let vel = 0.9;
     let bpFreq = 900;
     let driveAmt = 0.3;
@@ -290,7 +312,6 @@
     let filterCutoff = 2400;
     let filterRes = 2;
 
-    // ค่า Tube EQ ตามภาพ 1000019352.jpg
     let lowBoost = 2.5;
     let lowAtten = 2.9;
     let highBoost = 6.2;
@@ -309,11 +330,65 @@
       { name: "SONGSTA 2", armed: true, cls: "c-orange", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
       { name: "SONGSTA 3", armed: true, cls: "c-lime", tag: "SY", clip: [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1] },
       { name: "LEAD",      armed: true, cls: "c-pink", tag: "LD", clip: [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1] },
+      { name: "MP3/WAV",   armed: true, cls: "c-cyan", tag: "WAV", clip: [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0] },
     ];
 
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    // โหลดไฟล์ MP3 / WAV จากเครื่อง
+    document.getElementById("audioFileInput").onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      ensureAudio();
+      document.getElementById("audioFileName").textContent = `กำลังโหลด: ${file.name}...`;
+      try {
+        const arrBuf = await file.arrayBuffer();
+        importedBuffer = await audioCtx.decodeAudioData(arrBuf);
+        document.getElementById("audioFileName").textContent = `${file.name} (${importedBuffer.duration.toFixed(1)}s)`;
+      } catch (err) {
+        document.getElementById("audioFileName").textContent = "โหลดไฟล์ไม่สำเร็จ ลองเลือก MP3/WAV อื่นครับ";
+      }
+    };
+
+    function triggerImportedAudio(durSec = 0.6) {
+      if (!importedBuffer) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      const lowEq = audioCtx.createBiquadFilter();
+      const highEq = audioCtx.createBiquadFilter();
+      const gain = audioCtx.createGain();
+
+      src.buffer = importedBuffer;
+      lowEq.type = "lowshelf";
+      lowEq.frequency.setValueAtTime(lowFreq, now);
+      lowEq.gain.setValueAtTime(lowBoost - lowAtten * 0.6, now);
+
+      highEq.type = "highshelf";
+      highEq.frequency.setValueAtTime(Math.min(18000, highFreqKhz * 1000), now);
+      highEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
+      highEq.Q.setValueAtTime(highBw, now);
+
+      gain.gain.setValueAtTime(Math.max(0.001, audioTrackVol * 0.8), now);
+
+      src.connect(lowEq);
+      lowEq.connect(highEq);
+      highEq.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const offset = ((step % 16) / 16) * importedBuffer.duration;
+      src.start(now, offset, Math.min(durSec, Math.max(0.15, importedBuffer.duration - offset)));
+      activeAudioSource = src;
+    }
+
+    function stopImportedAudio() {
+      if (activeAudioSource) {
+        try { activeAudioSource.stop(); } catch (_) {}
+        activeAudioSource = null;
+      }
     }
 
     window.switchTab = (name, btn) => {
@@ -360,6 +435,7 @@
         laneData[1].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
         laneData[2].clip = [0,0,0,0, 0,0,0,0, 1,1,1,1, 1,1,1,1];
         laneData[3].clip = [0,0,0,0, 0,0,0,0, 1,0,1,0, 1,0,1,1];
+        laneData[4].clip = [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0];
       }
       renderLanes();
     };
@@ -542,6 +618,7 @@
       if (laneData[1].clip[s]) playFreqs([392.00, 493.88], 0.15, 0.07, "sine");
       if (laneData[2].clip[s]) playFreqs([523.25], 0.14, 0.07, "triangle");
       if (laneData[3].clip[s]) playFreqs([587.33 + (s % 4) * 65], 0.13, 0.09, "sine");
+      if (laneData[4].clip[s] && importedBuffer) triggerImportedAudio(0.45);
     }
 
     document.getElementById("playBtn").onclick = () => {
@@ -561,6 +638,7 @@
       clearInterval(timer);
       timer = null;
       step = 0;
+      stopImportedAudio();
       markStep(0);
     };
 
