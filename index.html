@@ -3,140 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Logic × GarageBand Studio — Stereo Center Vocal Cut</title>
+  <title>GarageBand Style Studio — Instant WAV Trigger & Roland Tones</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { margin: 0; background: #0c0f16; color: #f8fafc; }
+    body { margin: 0; background: #141619; color: #f3f4f6; }
 
     .logic-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: linear-gradient(180deg, #1e2433, #141822);
-      padding: 7px 9px; border-bottom: 1px solid #2e374d; flex-wrap: wrap;
+      background: linear-gradient(180deg, #2b2e33, #1e2024);
+      padding: 7px 10px; border-bottom: 1px solid #383c42; flex-wrap: wrap;
     }
     .row { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     button, label.btn-file, select {
-      background: #232a3b; color: #f8fafc; border: 1px solid #3c4761;
+      background: #2f333a; color: #f3f4f6; border: 1px solid #484d57;
       border-radius: 7px; padding: 6px 9px; font-size: 11px; cursor: pointer; display: inline-block;
     }
-    button:hover, label.btn-file:hover { filter: brightness(1.12); }
+    button:hover, label.btn-file:hover { filter: brightness(1.14); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
-    button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; }
-    button.play.playing { background: #22c55e; box-shadow: 0 0 10px rgba(74, 222, 128, 0.5); }
-    button.tab.active { background: #f97316; border-color: #fdba74; color: #111827; font-weight: 800; }
-    button.accent { background: #7c3aed; border-color: #c4b5fd; font-weight: 700; }
+    button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; color: #fff; }
+    button.play.playing { background: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.55); }
+    button.metro-btn.active { background: #f59e0b; border-color: #fde68a; color: #111827; font-weight: 800; }
+    button.tab.active { background: #22c55e; border-color: #86efac; color: #052e16; font-weight: 800; }
+    button.accent { background: #0284c7; border-color: #7dd3fc; font-weight: 700; color: #fff; }
+    button.live-wav-btn { background: #ea580c; border-color: #fdba74; color: #ffffff; font-weight: 800; }
+    button.live-wav-btn:active, button.live-wav-btn.hit { background: #fb923c; color: #111827; }
+    button.add-track-btn { background: #10b981; border-color: #6ee7b7; color: #042f2e; font-weight: 800; }
     button.undo-btn { background: #b45309; border-color: #fbbf24; color: #fff; font-weight: 700; }
     button.mode-on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
-    button.rec-btn { background: #991b1b; border-color: #f87171; font-weight: 700; }
+    button.fx-on { background: #10b981 !important; border-color: #6ee7b7 !important; font-weight: 700; color: #042f2e !important; }
+    button.rec-btn { background: #b91c1c; border-color: #fca5a5; font-weight: 700; }
     button.rec-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
     label.btn-file { background: #0ea5e9; border-color: #7dd3fc; color: #061018; font-weight: 800; }
+    label.btn-wav { background: #2563eb; border-color: #93c5fd; color: #ffffff; font-weight: 700; }
     input[type="file"] { display: none; }
 
     .logic-lcd {
-      background: #07090e; border: 1px solid #334155; border-radius: 7px;
-      padding: 4px 9px; font-size: 11px; color: #fb923c; font-weight: 700;
+      background: #101214; border: 1px solid #3f444e; border-radius: 7px;
+      padding: 4px 10px; font-size: 11px; color: #4ade80; font-weight: 700;
     }
 
     .panel { display: none; padding: 8px; }
     .panel.active { display: block; }
 
-    .gb-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar, .track-transport-bar {
-      background: #141925; border: 1px solid #283248; border-radius: 10px;
+    .gb-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar, .track-transport-bar, .drum-seq-box, .fx-rack-box, .wav-pack-box {
+      background: #1e2126; border: 1px solid #323741; border-radius: 10px;
       padding: 7px 9px; margin-bottom: 6px; font-size: 11px;
     }
     .gb-banner {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-      background: linear-gradient(90deg, rgba(249,115,22,0.16), rgba(14,165,233,0.12));
-      border-color: #3a4763; font-size: 12px;
+      background: linear-gradient(90deg, rgba(34,197,94,0.18), rgba(14,165,233,0.14));
+      border-color: #3f4654; font-size: 12px;
     }
     .track-transport-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
-      background: #182030; border-color: #3b4966;
+      background: #252930; border-color: #414854;
     }
+
+    .wav-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+    .wav-card {
+      background: #252930; border: 1px solid #383e4a; border-radius: 9px; padding: 7px;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .wav-meta { color: #9ca3af; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .rec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
     .rec-card {
-      background: #1a2130; border: 1px solid #303c54; border-radius: 9px; padding: 7px;
+      background: #252930; border: 1px solid #383e4a; border-radius: 9px; padding: 7px;
       display: flex; flex-direction: column; gap: 5px;
     }
-    .rec-status { color: #94a3b8; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-status { color: #9ca3af; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .mix-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-    .mix-card { background: #151b28; border: 1px solid #2b354b; border-radius: 9px; padding: 6px; }
+    .mix-card { background: #1c1f24; border: 1px solid #323741; border-radius: 9px; padding: 6px; }
     .m-active { background: #dc2626 !important; border-color: #fca5a5 !important; }
     .s-active { background: #eab308 !important; color: #111 !important; border-color: #fef08a !important; font-weight: 700; }
 
     .vocalcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .vc-on { background: #059669 !important; border-color: #6ee7b7 !important; font-weight: 700; }
+    .vc-on { background: #10b981 !important; border-color: #6ee7b7 !important; font-weight: 700; color: #042f2e !important; }
     .vc-inline-sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
-    .vc-mini-card { background: #192132; border: 1px solid #2d3b57; border-radius: 8px; padding: 6px 8px; }
+    .vc-mini-card { background: #252930; border: 1px solid #383e4a; border-radius: 8px; padding: 6px 8px; }
 
     .edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .chord-strip-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .chord-insert-btn { background: #222b3d; border-color: #4b5c7d; padding: 5px 8px; font-weight: 700; color: #f1f5f9; }
-    .audio-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #e2e8f0; }
+    .chord-insert-btn { background: #2a2f37; border-color: #4b5260; padding: 5px 8px; font-weight: 700; color: #f3f4f6; }
+    .audio-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #e5e7eb; }
 
+    .drum-seq-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .drum-seq-scroll { overflow-x: auto; }
+    .drum-seq-row {
+      display: grid; grid-template-columns: 96px repeat(16, 28px); gap: 2px;
+      align-items: center; margin-bottom: 4px; width: max-content;
+    }
+    .drum-inst-label {
+      font-size: 10px; font-weight: 800; padding: 4px 6px; border-radius: 6px;
+      background: #272b33; border: 1px solid #3d4350; color: #e5e7eb;
+    }
+    .d-step-btn {
+      width: 28px; height: 28px; padding: 0; border-radius: 5px; font-size: 9px;
+      background: #15171b; border: 1px solid #2e333c; color: #6b7280;
+    }
+    .d-step-btn.on.kick { background: #16a34a; border-color: #86efac; color: #fff; font-weight: 800; }
+    .d-step-btn.on.snare { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 800; }
+    .d-step-btn.on.hat { background: #eab308; border-color: #fef08a; color: #111; font-weight: 800; }
+    .d-step-btn.cur { outline: 2px solid #ffffff; z-index: 2; }
+
+    /* GarageBand-style Arrangement Timeline */
     .timeline-box {
-      background: #10141e; border: 1px solid #2a3449; border-radius: 10px;
+      background: #17191d; border: 1px solid #343942; border-radius: 10px;
       padding: 6px; overflow-x: auto; touch-action: pan-y;
     }
     .ruler {
-      display: grid; grid-template-columns: 104px repeat(16, 28px); gap: 0;
-      font-size: 10px; color: #94a3b8; margin-bottom: 4px; width: max-content;
+      display: grid; grid-template-columns: 184px repeat(16, 28px); gap: 0;
+      font-size: 10px; color: #9ca3af; margin-bottom: 4px; width: max-content;
+      background: #202329; border-radius: 6px; padding: 3px 0;
     }
     .t-lane {
-      display: grid; grid-template-columns: 104px repeat(16, 28px); gap: 0;
-      align-items: center; margin-bottom: 6px; width: max-content; touch-action: none;
+      display: grid; grid-template-columns: 184px repeat(16, 28px); gap: 0;
+      align-items: center; margin-bottom: 4px; width: max-content; touch-action: none;
     }
     .lane-hdr {
-      height: 36px; border-radius: 8px;
-      background: linear-gradient(180deg, #252d3f, #1a202e);
-      border: 1px solid #39445e;
-      display: flex; align-items: center; gap: 4px; padding: 0 6px;
+      min-height: 40px; border-radius: 7px;
+      background: linear-gradient(180deg, #2d3139, #22252b);
+      border: 1px solid #3e434e;
+      display: flex; align-items: center; gap: 6px; padding: 4px 6px;
       font-size: 10px; font-weight: 700; margin-right: 4px; cursor: pointer;
     }
-    .lane-hdr.selected { outline: 2px solid #fb923c; background: #2b241d; }
-    .r-badge { background: #ef4444; color: #fff; border-radius: 4px; padding: 1px 4px; font-size: 9px; font-weight: 800; }
+    .lane-hdr.selected { outline: 2px solid #4ade80; background: #26332b; }
+    .inst-icon-box {
+      width: 28px; height: 28px; border-radius: 6px;
+      background: #181a1f; border: 1px solid #3c424d;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .lane-meta-col { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
+    .lane-top-line { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .lane-title-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f3f4f6; }
+    .lane-vol-line { display: flex; align-items: center; gap: 4px; font-size: 9px; color: #9ca3af; }
+    .lane-vol-line input[type="range"] { height: 11px; margin: 0; flex: 1; accent-color: #22c55e; }
 
     .clip-cell {
-      width: 28px; height: 36px; padding: 0; border-radius: 0; font-size: 10px;
-      background: #0c1018; border-top: 1px solid #1e2738; border-bottom: 1px solid #1e2738;
-      border-left: 1px dashed rgba(255,255,255,0.08); border-right: none;
+      width: 28px; height: 40px; padding: 0; border-radius: 0; font-size: 9px;
+      background: #131518; border-top: 1px solid #262a31; border-bottom: 1px solid #262a31;
+      border-left: 1px solid rgba(255,255,255,0.04); border-right: none;
       color: transparent; position: relative; touch-action: none;
     }
+    .clip-cell:nth-child(4n+2) { border-left: 1px solid rgba(255,255,255,0.13); }
     .clip-cell.range-anchor { box-shadow: inset 0 0 0 2px #fde047 !important; z-index: 4; }
     .clip-cell.on {
-      border-top: 2px solid rgba(255,255,255,0.7);
-      border-bottom: 2px solid rgba(255,255,255,0.7);
+      border-top: 1.5px solid rgba(255,255,255,0.55);
+      border-bottom: 1.5px solid rgba(255,255,255,0.55);
       border-left: none; border-right: none;
     }
     .clip-cell.on.clip-start {
-      border-left: 2px solid rgba(255,255,255,0.9);
-      border-top-left-radius: 8px; border-bottom-left-radius: 8px;
+      border-left: 1.5px solid rgba(255,255,255,0.75);
+      border-top-left-radius: 6px; border-bottom-left-radius: 6px;
     }
     .clip-cell.on.clip-end {
-      border-right: 2px solid rgba(255,255,255,0.9);
-      border-top-right-radius: 8px; border-bottom-right-radius: 8px;
+      border-right: 1.5px solid rgba(255,255,255,0.75);
+      border-top-right-radius: 6px; border-bottom-right-radius: 6px;
     }
     .clip-cell.on.clip-single {
-      border: 2px solid rgba(255,255,255,0.9);
-      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.75);
+      border-radius: 6px;
     }
 
-    .clip-cell.on.c-pink { background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; font-weight: 700; }
-    .clip-cell.on.c-orange { background: linear-gradient(180deg, #fb923c, #ea580c); color: #111; font-weight: 700; }
-    .clip-cell.on.c-lime { background: linear-gradient(180deg, #bef264, #84cc16); color: #111; font-weight: 700; }
-    .clip-cell.on.c-cyan { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #06131c; font-weight: 800; }
-    .clip-cell.on.c-violet { background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; font-weight: 700; }
-    .clip-cell.on.c-amber { background: linear-gradient(180deg, #fcd34d, #d97706); color: #111; font-weight: 700; }
-    .clip-cell.on.c-rose { background: linear-gradient(180deg, #fb7185, #e11d48); color: #fff; font-weight: 700; }
-    .clip-cell.on.c-emerald { background: linear-gradient(180deg, #34d399, #059669); color: #062016; font-weight: 700; }
+    /* GarageBand Authentic Region Colors */
+    .clip-cell.on.c-gb-green { background: linear-gradient(180deg, #16a34a, #15803d); color: #dcfce7; font-weight: 700; }
+    .clip-cell.on.c-gb-emerald { background: linear-gradient(180deg, #10b981, #047857); color: #ecfdf5; font-weight: 700; }
+    .clip-cell.on.c-gb-blue { background: linear-gradient(180deg, #0284c7, #0369a1); color: #e0f2fe; font-weight: 700; }
+    .clip-cell.on.c-gb-amber { background: linear-gradient(180deg, #eab308, #ca8a04); color: #111827; font-weight: 800; }
+    .clip-cell.on.c-gb-orange { background: linear-gradient(180deg, #f97316, #c2410c); color: #fff7ed; font-weight: 700; }
 
+    /* Simulated MIDI / Waveform dashes inside regions */
     .clip-cell.on::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 4px;
-      background: rgba(255,255,255,0.45); pointer-events: none;
+      content: ""; position: absolute; left: 3px; right: 3px; bottom: 8px; height: 3px;
+      border-radius: 2px; background: rgba(255,255,255,0.42); pointer-events: none;
     }
-    .clip-cell.cur { box-shadow: inset 0 0 0 2px #ffffff; z-index: 3; }
+    .clip-cell.cur {
+      box-shadow: inset 2px 0 0 #ffffff;
+      background-image: linear-gradient(90deg, rgba(255,255,255,0.22), transparent);
+      z-index: 3;
+    }
 
     .bottom-keys {
       margin-top: 8px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; height: 76px;
@@ -147,59 +198,62 @@
       display: flex; align-items: flex-end; justify-content: center;
       padding-bottom: 6px; font-size: 10px; font-weight: 800;
     }
-    .m-key:active, .m-key.hit { background: #fb923c; color: #111827; }
+    .m-key:active, .m-key.hit { background: #4ade80; color: #052e16; }
 
     .tube-head {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-      background: #151b28; border: 1px solid #2b354b; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px;
+      background: #1e2126; border: 1px solid #323741; border-radius: 9px; padding: 8px 10px; margin-bottom: 8px;
     }
     .tube-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 11px; }
-    .eq-card { background: #161c29; border: 1px solid #2e384f; border-radius: 9px; padding: 9px; }
-    .eq-val { color: #fbbf24; font-weight: 700; margin: 3px 0; }
+    .eq-card { background: #22262c; border: 1px solid #363c46; border-radius: 9px; padding: 9px; }
+    .eq-val { color: #4ade80; font-weight: 700; margin: 3px 0; }
+    .fx-slot-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
 
     .chord-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 8px; }
     .chord-pad {
-      background: #222b3d; border: 1px solid #3f4e6b; border-radius: 8px;
+      background: #272b33; border: 1px solid #414854; border-radius: 8px;
       padding: 11px 4px; text-align: center; font-size: 12px; font-weight: 700;
     }
-    .chord-pad.minor { background: #1a2130; color: #cbd5e1; }
-    .chord-pad:active, .chord-pad.hit { background: #f97316; color: #111827; }
+    .chord-pad.minor { background: #1f2228; color: #d1d5db; }
+    .chord-pad:active, .chord-pad.hit { background: #22c55e; color: #052e16; }
 
     .drum-layout { display: grid; grid-template-columns: 44px 1fr; gap: 8px; }
-    .vel-box { background: #171d2a; border: 1px solid #303b52; border-radius: 9px; padding: 6px 2px; text-align: center; font-size: 10px; }
+    .vel-box { background: #22262c; border: 1px solid #363c46; border-radius: 9px; padding: 6px 2px; text-align: center; font-size: 10px; }
     .pads-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
     .drum-pad { border-radius: 10px; padding: 15px 6px; text-align: center; font-size: 12px; font-weight: 800; border: 1px solid rgba(255,255,255,0.22); }
     .drum-pad:active, .drum-pad.hit { filter: brightness(1.35); }
-    .p-pink { background: #a21caf; }
+    .p-pink { background: #16a34a; }
     .p-blue { background: #0284c7; }
     .p-amber { background: #d97706; }
     .p-teal { background: #0d9488; }
 
     .remix-wrap { display: grid; grid-template-columns: 1fr 105px; gap: 10px; }
     .xy-pad {
-      height: 180px; background: linear-gradient(135deg, #581c87, #86198f);
-      border: 2px solid #d946ef; border-radius: 12px; position: relative;
+      height: 180px; background: linear-gradient(135deg, #065f46, #0f766e);
+      border: 2px solid #34d399; border-radius: 12px; position: relative;
       display: flex; align-items: center; justify-content: center; touch-action: none;
     }
     .xy-dot {
-      width: 24px; height: 24px; border-radius: 50%; background: #fdf4ff;
-      box-shadow: 0 0 16px #f0abfc; position: absolute; pointer-events: none;
+      width: 24px; height: 24px; border-radius: 50%; background: #ecfdf5;
+      box-shadow: 0 0 16px #6ee7b7; position: absolute; pointer-events: none;
       transform: translate(-50%, -50%); left: 50%; top: 50%;
     }
     .rep-col {
-      background: #171d2a; border: 1px solid #343f57; border-radius: 12px;
+      background: #22262c; border: 1px solid #363c46; border-radius: 12px;
       padding: 8px; display: flex; flex-direction: column; justify-content: space-between;
     }
     .phat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; font-size: 12px; }
-    .phat-card { background: #171d2a; border: 1px solid #303b52; border-radius: 9px; padding: 10px; }
-    input[type="range"] { width: 100%; accent-color: #fb923c; }
+    .phat-card { background: #22262c; border: 1px solid #363c46; border-radius: 9px; padding: 10px; }
+    input[type="range"] { width: 100%; accent-color: #22c55e; }
 
     @media (min-width: 768px) {
       .panel { max-width: 1180px; margin: 0 auto; padding: 12px; }
-      .ruler { grid-template-columns: 132px repeat(16, 44px); font-size: 11px; }
-      .t-lane { grid-template-columns: 132px repeat(16, 44px); }
-      .lane-hdr { height: 42px; font-size: 11px; padding: 0 8px; }
-      .clip-cell { width: 44px; height: 42px; font-size: 11px; }
+      .ruler { grid-template-columns: 212px repeat(16, 44px); font-size: 11px; }
+      .t-lane { grid-template-columns: 212px repeat(16, 44px); }
+      .drum-seq-row { grid-template-columns: 114px repeat(16, 42px); }
+      .d-step-btn { width: 42px; height: 32px; font-size: 10px; }
+      .lane-hdr { min-height: 46px; font-size: 11px; padding: 5px 8px; }
+      .clip-cell { width: 44px; height: 46px; font-size: 11px; }
       .bottom-keys { height: 92px; gap: 5px; }
       .m-key { font-size: 12px; }
     }
@@ -211,11 +265,13 @@
     <div class="row">
       <button class="play js-play-btn">▶ Play</button>
       <button class="js-stop-btn">■ Stop</button>
+      <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
       <label class="btn-file">
         + โหลด MP3/WAV
         <input id="audioFileInput" type="file" accept="audio/*,.mp3,.wav" />
       </label>
       <button class="tab active" onclick="switchTab('arrange', this)">🎼 แทร็ก/อัด/Mix</button>
+      <button class="tab" onclick="switchTab('plugins', this)">🔌 ปลั๊กอิน FX</button>
       <button class="tab" onclick="switchTab('vocalcut', this)">✂️ ตัดเสียงร้อง</button>
       <button class="tab" onclick="switchTab('tube', this)">🎚️ Tube EQ</button>
       <button class="tab" onclick="switchTab('keys', this)">🎹 คอร์ด</button>
@@ -223,17 +279,75 @@
       <button class="tab" onclick="switchTab('remix', this)">🎛️ Remix FX</button>
       <button class="tab" onclick="switchTab('phat', this)">🔥 Phat FX</button>
     </div>
-    <div class="logic-lcd" id="lcd">80.0 BPM | 4/4 C maj | Step 1/16</div>
+    <div class="logic-lcd" id="lcd">80.0 BPM | 4/4 C maj | Bar 1/16</div>
   </div>
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>LOGIC × GARAGEBAND STUDIO • ตัดเสียงกลาง L-R + EQ (Space = Play/Stop, Z = ย้อนกลับ)</strong>
+      <strong>GARAGEBAND STUDIO VIEW • ไทม์ไลน์สีเขียว-ฟ้า + โหลดไฟล์ WAV กดเล่นสด + โทน Roland</strong>
       <div class="row">
+        <button class="add-track-btn" onclick="addNewTrack()">+ เพิ่ม Track</button>
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
         <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
         <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
       </div>
+    </div>
+
+    <div class="wav-pack-box">
+      <strong>📦 โหลดไฟล์ .WAV มาประกอบ (กดเล่นสดได้ทันที)</strong>
+      <div class="wav-grid">
+        <div class="wav-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>📦 WAV 1 (เสียงประกอบ A)</strong>
+            <label class="btn-wav">
+              เลือก .WAV
+              <input type="file" accept=".wav,audio/wav,audio/*" onchange="loadExtraWav(0, this)" />
+            </label>
+          </div>
+          <div id="wavInfo-0" class="wav-meta">ยังไม่ได้โหลดไฟล์ WAV 1</div>
+          <div class="row">
+            <button id="liveWavBtn-0" class="live-wav-btn" onpointerdown="triggerWavInstant(0, this)">⚡ กดเล่นสด</button>
+            <select id="wavMode-0" onchange="wavSlots[0].mode = this.value; restartExtraWavLoops();">
+              <option value="loop">เล่นคลอยาว (Loop)</option>
+              <option value="step">เล่นตามสเต็ปแทร็ก</option>
+            </select>
+            <button onclick="clearWav(0)">ลบ</button>
+          </div>
+          <input type="range" min="0" max="120" value="85" oninput="wavSlots[0].vol = this.value / 100; updateWavLoopGain(0);" />
+        </div>
+
+        <div class="wav-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>📦 WAV 2 (เสียงประกอบ B)</strong>
+            <label class="btn-wav">
+              เลือก .WAV
+              <input type="file" accept=".wav,audio/wav,audio/*" onchange="loadExtraWav(1, this)" />
+            </label>
+          </div>
+          <div id="wavInfo-1" class="wav-meta">ยังไม่ได้โหลดไฟล์ WAV 2</div>
+          <div class="row">
+            <button id="liveWavBtn-1" class="live-wav-btn" onpointerdown="triggerWavInstant(1, this)">⚡ กดเล่นสด</button>
+            <select id="wavMode-1" onchange="wavSlots[1].mode = this.value; restartExtraWavLoops();">
+              <option value="loop">เล่นคลอยาว (Loop)</option>
+              <option value="step">เล่นตามสเต็ปแทร็ก</option>
+            </select>
+            <button onclick="clearWav(1)">ลบ</button>
+          </div>
+          <input type="range" min="0" max="120" value="85" oninput="wavSlots[1].vol = this.value / 100; updateWavLoopGain(1);" />
+        </div>
+      </div>
+    </div>
+
+    <div class="drum-seq-box">
+      <div class="drum-seq-head">
+        <strong>🥁 เขียนจังหวะกลองตามสเต็ป (16 Step)</strong>
+        <div class="row">
+          <button onclick="loadDrumPattern('basic')">จังหวะพื้นฐาน</button>
+          <button onclick="loadDrumPattern('molam')">จังหวะ 3 ช่า/ลำ</button>
+          <button onclick="loadDrumPattern('clear')">ล้างกลอง</button>
+        </div>
+      </div>
+      <div class="drum-seq-scroll" id="drumSequencer"></div>
     </div>
 
     <div class="rec-box">
@@ -264,7 +378,7 @@
             <button id="s-khaen" onclick="toggleRecSolo('khaen')">S</button>
             <button onclick="clearRec('khaen')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="95" oninput="recMix.khaen.vol = this.value / 100;" />
+          <input type="range" min="0" max="120" value="95" oninput="setTrackVolumeByRec('khaen', this.value / 100);" />
         </div>
         <div class="mix-card">
           <div><strong>Mix เสียงร้อง</strong></div>
@@ -273,7 +387,7 @@
             <button id="s-vocal" onclick="toggleRecSolo('vocal')">S</button>
             <button onclick="clearRec('vocal')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="100" oninput="recMix.vocal.vol = this.value / 100;" />
+          <input type="range" min="0" max="120" value="100" oninput="setTrackVolumeByRec('vocal', this.value / 100);" />
         </div>
         <div class="mix-card">
           <div><strong>Mix กลอง</strong></div>
@@ -282,7 +396,7 @@
             <button id="s-drums" onclick="toggleRecSolo('drums')">S</button>
             <button onclick="clearRec('drums')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="95" oninput="recMix.drums.vol = this.value / 100;" />
+          <input type="range" min="0" max="120" value="95" oninput="setTrackVolumeByRec('drums', this.value / 100);" />
         </div>
       </div>
     </div>
@@ -292,7 +406,12 @@
         <button id="paintModeBtn" class="mode-on" onclick="setDragMode('paint')">✏️ วางแถว</button>
         <button id="eraseModeBtn" onclick="setDragMode('erase')">🧽 ลบแถว</button>
         <button id="rangeModeBtn" onclick="setDragMode('range')">📍 แตะต้น-ปลาย</button>
-        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes();"></select>
+        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector();"></select>
+        <select id="laneToneSelect" onchange="changeSelectedLaneTone(this.value)">
+          <option value="rolandPad">โทน: Roland Pad (อุ่นกว้าง)</option>
+          <option value="rolandOrgan">โทน: Roland Organ (ดรอว์บาร์ใส)</option>
+          <option value="rolandBrass">โทน: Roland Brass (ซินธ์บราส)</option>
+        </select>
         <button class="accent" onclick="fillLane()">ยาวทั้งแทร็ก</button>
         <button onclick="copyLane()">Copy</button>
         <button onclick="pasteLane()">Paste</button>
@@ -300,7 +419,7 @@
         <button onclick="shiftLane(-1)">◀ เลื่อน</button>
         <button onclick="shiftLane(1)">เลื่อน ▶</button>
       </div>
-      <div id="editStatus" style="color:#fb923c;">จิ้มช่องเริ่มต้นแล้วจิ้มช่องปลายทาง หรือกด "ยาวทั้งแทร็ก" ได้เลย</div>
+      <div id="editStatus" style="color:#4ade80;">เลือกแทร็กแล้วเปลี่ยนโทน Roland หรือลากวางแถบคลิปบนไทม์ไลน์ได้เลย</div>
     </div>
 
     <div class="chord-strip-bar">
@@ -309,7 +428,7 @@
     </div>
 
     <div class="audio-bar">
-      <div>ไฟล์เสียง: <strong id="audioFileName">ยังไม่ได้โหลด MP3/WAV</strong></div>
+      <div>ไฟล์เสียงหลัก: <strong id="audioFileName">ยังไม่ได้โหลด MP3/WAV</strong></div>
       <div class="row">
         <button class="accent" onclick="placeAudioFullTrack()">วางยาวลงแทร็ก MP3/WAV</button>
         <span>ระดับเสียง MP3/WAV</span>
@@ -322,18 +441,18 @@
       <div class="vocalcut-row">
         <div>
           <strong>✂️ ตัดเสียงร้อง (Stereo Center L-R + Vocal EQ)</strong>
-          <span id="vcQuickStatus" style="color:#94a3b8; margin-left:6px;">ปิดอยู่</span>
+          <span id="vcQuickStatus" style="color:#9ca3af; margin-left:6px;">ปิดอยู่</span>
         </div>
         <button class="js-vc-toggle-btn" onclick="toggleVocalCut()">เปิดโหมดตัดเสียงร้อง</button>
       </div>
       <div class="vc-inline-sliders">
         <div class="vc-mini-card">
-          <div>ความถี่กลางเสียงร้อง: <strong id="vcFreqValInline" style="color:#fbbf24;">1200 Hz</strong></div>
+          <div>ความถี่กลางเสียงร้อง: <strong id="vcFreqValInline" style="color:#4ade80;">1200 Hz</strong></div>
           <input class="js-vc-freq" type="range" min="400" max="3200" step="50" value="1200"
             oninput="syncVocalFreq(this.value);" />
         </div>
         <div class="vc-mini-card">
-          <div>ระดับการตัด (L-R + EQ): <strong id="vcDepthValInline" style="color:#fbbf24;">80%</strong></div>
+          <div>ระดับการตัด (L-R + EQ): <strong id="vcDepthValInline" style="color:#4ade80;">80%</strong></div>
           <input class="js-vc-depth" type="range" min="0" max="100" step="5" value="80"
             oninput="syncVocalDepth(this.value);" />
         </div>
@@ -344,9 +463,10 @@
       <div class="row">
         <button class="play js-play-btn">▶ Play</button>
         <button class="js-stop-btn">■ Stop</button>
-        <strong style="color:#e2e8f0;">โซนแทร็ก (Track)</strong>
+        <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
+        <strong style="color:#e5e7eb;">โซนแทร็ก (GarageBand Timeline)</strong>
       </div>
-      <span id="miniStepLcd" style="color:#fb923c; font-weight:700;">80.0 BPM • Step 1/16</span>
+      <span id="miniStepLcd" style="color:#4ade80; font-weight:700;">80.0 BPM • Step 1/16</span>
     </div>
 
     <div class="timeline-box">
@@ -357,12 +477,66 @@
     <div class="bottom-keys" id="bottomKeys"></div>
   </div>
 
+  <div id="tab-plugins" class="panel">
+    <div class="fx-rack-box">
+      <div class="tube-head">
+        <div>
+          <strong style="font-size:13px;">🔌 เมนูปลั๊กอิน FX ในตัว (Built-in Effect Rack)</strong>
+          <div style="font-size:11px; color:#9ca3af;">
+            เปิด/ปิดและปรับเอฟเฟกต์ในระบบเสียงของเว็บได้ทันที
+          </div>
+        </div>
+      </div>
+
+      <div class="tube-grid">
+        <div class="eq-card">
+          <div class="fx-slot-top">
+            <strong>1. Delay / Echo (สะท้อนจังหวะ)</strong>
+            <button id="fxDelayBtn" onclick="toggleFxSlot('delay')">ปิดอยู่</button>
+          </div>
+          <div class="eq-val" id="fxDelayVal">ผสม: 25%</div>
+          <input type="range" min="0" max="80" value="25"
+            oninput="fxDelayMix = this.value / 100; document.getElementById('fxDelayVal').textContent = 'ผสม: ' + this.value + '%'; refreshFxRack();" />
+        </div>
+
+        <div class="eq-card">
+          <div class="fx-slot-top">
+            <strong>2. Reverb / Room (ห้องก้อง)</strong>
+            <button id="fxReverbBtn" onclick="toggleFxSlot('reverb')">ปิดอยู่</button>
+          </div>
+          <div class="eq-val" id="fxReverbVal">ผสม: 30%</div>
+          <input type="range" min="0" max="85" value="30"
+            oninput="fxReverbMix = this.value / 100; document.getElementById('fxReverbVal').textContent = 'ผสม: ' + this.value + '%'; refreshFxRack();" />
+        </div>
+
+        <div class="eq-card">
+          <div class="fx-slot-top">
+            <strong>3. Chorus / Warmth (หนาขึ้น)</strong>
+            <button id="fxChorusBtn" onclick="toggleFxSlot('chorus')">ปิดอยู่</button>
+          </div>
+          <div class="eq-val" id="fxChorusVal">ระดับ: 35%</div>
+          <input type="range" min="0" max="100" value="35"
+            oninput="fxChorusAmt = this.value / 100; document.getElementById('fxChorusVal').textContent = 'ระดับ: ' + this.value + '%';" />
+        </div>
+
+        <div class="eq-card">
+          <div class="fx-slot-top">
+            <strong>4. Master Limiter (กันเสียงแตก)</strong>
+            <button id="fxLimiterBtn" class="fx-on" onclick="toggleFxSlot('limiter')">เปิดอยู่</button>
+          </div>
+          <div class="eq-val" id="fxLimiterVal">เพดานคุม: -14 dB</div>
+          <div style="font-size:10px; color:#9ca3af;">ช่วยรักษาระดับรวมไม่ให้พีคแตกตอนเปิดหลายแทร็ก</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="tab-vocalcut" class="panel">
     <div class="vocalcut-box">
       <div class="vocalcut-row">
         <div>
           <strong style="font-size:13px;">✂️ เมนูตัดเสียงร้อง (Stereo Center Cancel L-R + Vocal Band)</strong>
-          <div style="font-size:11px; color:#94a3b8; margin-top:2px;">
+          <div style="font-size:11px; color:#9ca3af; margin-top:2px;">
             หักล้างสัญญาณกึ่งกลางสเตอริโอ (L - R) ร่วมกับ EQ ย่านเสียงร้อง เพื่อลดเสียงร้องตรงกลางของไฟล์ MP3/WAV
           </div>
         </div>
@@ -390,7 +564,7 @@
     <div class="tube-head">
       <div>
         <strong style="font-size:13px;">TUBE EQ — Vintage Tone Shaping</strong>
-        <div style="font-size:10px; color:#94a3b8;">Program EQ • User Default</div>
+        <div style="font-size:10px; color:#9ca3af;">Program EQ • User Default</div>
       </div>
       <div class="row">
         <span style="font-size:11px; color:#cbd5e1;">Output Mode:</span>
@@ -500,10 +674,22 @@
   <script>
     let audioCtx = null;
     let masterBus = null;
+    let fxDelayNode = null;
+    let fxDelayFeedback = null;
+    let fxDelayWet = null;
+    let fxReverbNode = null;
+    let fxReverbWet = null;
+
+    let fxEnabled = { delay: false, reverb: false, chorus: false, limiter: true };
+    let fxDelayMix = 0.25;
+    let fxReverbMix = 0.30;
+    let fxChorusAmt = 0.35;
+
     let timer = null;
     let step = 0;
     const bpm = 80;
     let repeatMult = 1;
+    let metronomeEnabled = false;
 
     let importedBuffer = null;
     let continuousSource = null;
@@ -514,6 +700,11 @@
     let vcWetGain = null;
     let vcDryGain = null;
     let audioTrackVol = 0.85;
+
+    const wavSlots = [
+      { buffer: null, name: "", mode: "loop", vol: 0.85, loopSrc: null, loopGain: null },
+      { buffer: null, name: "", mode: "loop", vol: 0.85, loopSrc: null, loopGain: null },
+    ];
 
     let dragMode = "paint";
     let isDraggingClip = false;
@@ -535,6 +726,12 @@
       drums: { vol: 0.95, mute: false, solo: false },
     };
 
+    const drumSeq = {
+      kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
+      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
+      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
+    };
+
     let vel = 0.9;
     let bpFreq = 900;
     let driveAmt = 0.3;
@@ -554,18 +751,487 @@
     let selectedLaneIdx = 0;
     let clipboardPattern = null;
     let undoSnapshot = null;
+    let customTrackCounter = 1;
+
+    const extraColors = ["c-gb-green", "c-gb-emerald", "c-gb-blue", "c-gb-amber", "c-gb-orange"];
+    const extraFreqSets = [
+      [329.63, 392.00, 493.88],
+      [440.00, 554.37, 659.25],
+      [293.66, 440.00],
+      [523.25, 659.25],
+    ];
 
     const laneData = [
-      { name: "SONGSTA 1", cls: "c-pink",    label: "Piano Loop", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00] },
-      { name: "SONGSTA 2", cls: "c-orange",  label: "Lead Hook",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88] },
-      { name: "SONGSTA 3", cls: "c-lime",    label: "Synth Pad",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25] },
-      { name: "LEAD",      cls: "c-pink",    label: "Top Lead",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33] },
-      { name: "CHORDS",    cls: "c-violet",  label: "Chord C",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00] },
-      { name: "REC แคน",   cls: "c-amber",   label: "Khaen Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen" },
-      { name: "REC ร้อง",   cls: "c-rose",    label: "Vocal Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal" },
-      { name: "REC กลอง",   cls: "c-emerald", label: "Drums Rec",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums" },
-      { name: "MP3/WAV",   cls: "c-cyan",    label: "Audio Track",clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [] },
+      { icon: "🎹", name: "SONGSTA 1", cls: "c-gb-green",   label: "Roland Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "rolandPad" },
+      { icon: "🎹", name: "SONGSTA 2", cls: "c-gb-emerald", label: "Roland Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "rolandOrgan" },
+      { icon: "🎸", name: "SONGSTA 3", cls: "c-gb-green",   label: "Roland Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "rolandPad" },
+      { icon: "🎺", name: "LEAD",      cls: "c-gb-emerald", label: "Roland Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "rolandBrass" },
+      { icon: "🎸", name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",      clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "rolandPad" },
+      { icon: "🪈", name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
+      { icon: "🎤", name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
+      { icon: "🥁", name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",    clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
+      { icon: "🎼", name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track",  clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
+      { icon: "📦", name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
+      { icon: "📦", name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
     ];
+
+    function updateMetronomeUi() {
+      document.querySelectorAll(".js-metro-btn").forEach(btn => {
+        btn.classList.toggle("active", metronomeEnabled);
+        btn.textContent = metronomeEnabled ? "⏱ เมโทรนอม: เปิด" : "⏱ เมโทรนอม";
+      });
+    }
+
+    window.toggleMetronome = () => {
+      metronomeEnabled = !metronomeEnabled;
+      updateMetronomeUi();
+      if (metronomeEnabled) {
+        ensureAudio();
+        setEditMsg("เปิดเมโทรนอมแล้ว (เน้นหัวบีททุก 4 สเต็ป)");
+      } else {
+        setEditMsg("ปิดเมโทรนอมแล้ว");
+      }
+    };
+
+    function triggerMetronome(s) {
+      if (!metronomeEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const isBarOne = (s === 0);
+      const isBeat = (s % 4 === 0);
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isBarOne ? 1200 : (isBeat ? 920 : 680), now);
+
+      const peak = isBarOne ? 0.14 : (isBeat ? 0.10 : 0.045);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+      osc.connect(gain);
+      gain.connect(masterBus || audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.04);
+    }
+
+    window.triggerWavInstant = (idx, btnEl) => {
+      const slot = wavSlots[idx];
+      if (!slot || !slot.buffer) return setEditMsg(`ยังไม่ได้โหลดไฟล์ WAV ${idx + 1} ครับ`);
+      ensureAudio();
+      if (btnEl) {
+        btnEl.classList.add("hit");
+        setTimeout(() => btnEl.classList.remove("hit"), 130);
+      }
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = slot.buffer;
+      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      src.connect(gain);
+      gain.connect(masterBus || audioCtx.destination);
+      src.start(now);
+      setEditMsg(`เล่นสด WAV ${idx + 1}: ${slot.name || "ไฟล์เสียง"}`);
+    };
+
+    window.loadExtraWav = async (idx, inputEl) => {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      ensureAudio();
+      const infoEl = document.getElementById(`wavInfo-${idx}`);
+      if (infoEl) infoEl.textContent = `กำลังโหลด: ${file.name}...`;
+      try {
+        const arr = await file.arrayBuffer();
+        wavSlots[idx].buffer = await audioCtx.decodeAudioData(arr);
+        wavSlots[idx].name = file.name;
+        if (infoEl) infoEl.textContent = `${file.name} (${wavSlots[idx].buffer.duration.toFixed(1)}s)`;
+        saveUndoSnapshot();
+        const targetLaneIdx = idx === 0 ? 9 : 10;
+        if (laneData[targetLaneIdx]) {
+          laneData[targetLaneIdx].label = file.name.replace(/\.[^/.]+$/, "");
+          laneData[targetLaneIdx].clip.fill(1);
+        }
+        renderLanes();
+        setEditMsg(`โหลดไฟล์ ${file.name} ลง WAV ${idx + 1} เรียบร้อย`);
+        if (timer) restartExtraWavLoops();
+      } catch (err) {
+        if (infoEl) infoEl.textContent = "โหลดไม่สำเร็จ ลองเลือกไฟล์ .wav อื่นครับ";
+      }
+    };
+
+    window.clearWav = (idx) => {
+      stopWavLoop(idx);
+      wavSlots[idx].buffer = null;
+      wavSlots[idx].name = "";
+      const infoEl = document.getElementById(`wavInfo-${idx}`);
+      if (infoEl) infoEl.textContent = `ล้างไฟล์ WAV ${idx + 1} แล้ว`;
+    };
+
+    window.updateWavLoopGain = (idx) => {
+      const slot = wavSlots[idx];
+      if (slot && slot.loopGain && audioCtx) {
+        slot.loopGain.gain.setTargetAtTime(Math.max(0.0001, slot.vol), audioCtx.currentTime, 0.02);
+      }
+    };
+
+    function stopWavLoop(idx) {
+      const slot = wavSlots[idx];
+      if (slot && slot.loopSrc) {
+        try { slot.loopSrc.stop(); } catch (_) {}
+        slot.loopSrc = null;
+      }
+      if (slot) slot.loopGain = null;
+    }
+
+    function startWavLoop(idx) {
+      stopWavLoop(idx);
+      const slot = wavSlots[idx];
+      if (!slot || !slot.buffer || slot.mode !== "loop") return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = slot.buffer;
+      src.loop = true;
+      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      src.connect(gain);
+      gain.connect(masterBus || audioCtx.destination);
+      src.start(now);
+      slot.loopSrc = src;
+      slot.loopGain = gain;
+    }
+
+    window.restartExtraWavLoops = () => {
+      stopWavLoop(0);
+      stopWavLoop(1);
+      if (timer) {
+        startWavLoop(0);
+        startWavLoop(1);
+      }
+    };
+
+    function triggerWavStep(idx, durSec = 0.45) {
+      const slot = wavSlots[idx];
+      if (!slot || !slot.buffer || slot.mode !== "step") return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = slot.buffer;
+      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      src.connect(gain);
+      gain.connect(masterBus || audioCtx.destination);
+      const offset = ((step % 16) / 16) * slot.buffer.duration;
+      src.start(now, offset, Math.min(durSec, Math.max(0.15, slot.buffer.duration - offset)));
+    }
+
+    function syncToneSelector() {
+      const toneSel = document.getElementById("laneToneSelect");
+      const ln = laneData[selectedLaneIdx];
+      if (!toneSel || !ln) return;
+      if (ln.tone) {
+        toneSel.disabled = false;
+        toneSel.value = ln.tone;
+      } else {
+        toneSel.disabled = true;
+      }
+    }
+
+    window.changeSelectedLaneTone = (toneVal) => {
+      const ln = laneData[selectedLaneIdx];
+      if (!ln || !ln.tone) return;
+      saveUndoSnapshot();
+      ln.tone = toneVal;
+      if (toneVal === "rolandOrgan") ln.label = "Roland Organ";
+      else if (toneVal === "rolandBrass") ln.label = "Roland Brass";
+      else ln.label = "Roland Pad";
+      renderLanes();
+      setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว`);
+    };
+
+    function playRolandVoice(freqs, dur, amp, toneMode) {
+      if (amp <= 0.0001 || !freqs || !freqs.length) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const mode = toneMode || "rolandPad";
+      const attack = mode === "rolandBrass" ? 0.04 : 0.025;
+      const release = Math.max(0.1, dur * 0.8);
+      const stopAt = now + dur + release;
+
+      freqs.forEach((f, idx) => {
+        const lp = audioCtx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(
+          mode === "rolandBrass" ? Math.min(filterCutoff, 2200) : Math.min(filterCutoff, 2800),
+          now
+        );
+        lp.Q.setValueAtTime(mode === "rolandBrass" ? 2.2 : 1.1, now);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, amp), now + attack);
+        gain.gain.setTargetAtTime(0.0001, now + dur, release / 3);
+
+        lp.connect(gain);
+        gain.connect(masterBus || audioCtx.destination);
+
+        if (mode === "rolandOrgan") {
+          [1, 2, 1.5].forEach((mult, hIdx) => {
+            const osc = audioCtx.createOscillator();
+            const hGain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f * mult, now);
+            hGain.gain.setValueAtTime(hIdx === 0 ? 1.0 : (hIdx === 1 ? 0.45 : 0.25), now);
+            osc.connect(hGain);
+            hGain.connect(lp);
+            osc.start(now);
+            osc.stop(stopAt + 0.03);
+          });
+        } else {
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          osc1.type = mode === "rolandBrass" ? "sawtooth" : "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(f * 0.996, now);
+          osc2.frequency.setValueAtTime(f * 1.004, now);
+          osc1.connect(lp);
+          osc2.connect(lp);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(stopAt + 0.03);
+          osc2.stop(stopAt + 0.03);
+        }
+
+        if (fxEnabled.chorus && fxChorusAmt > 0.01) {
+          const cOsc = audioCtx.createOscillator();
+          const cGain = audioCtx.createGain();
+          cOsc.type = "sine";
+          cOsc.frequency.setValueAtTime(f * (1 + (idx === 0 ? 0.004 : -0.004)), now);
+          cGain.gain.setValueAtTime(0.0001, now);
+          cGain.gain.linearRampToValueAtTime(Math.max(0.0001, amp * 0.45 * fxChorusAmt), now + attack);
+          cGain.gain.setTargetAtTime(0.0001, now + dur, release / 3);
+          cOsc.connect(cGain);
+          cGain.connect(masterBus || audioCtx.destination);
+          cOsc.start(now);
+          cOsc.stop(stopAt + 0.03);
+        }
+      });
+    }
+
+    function buildImpulseBuffer(ctx, durationSec = 1.6, decay = 2.4) {
+      const rate = ctx.sampleRate;
+      const len = Math.max(1, Math.floor(rate * durationSec));
+      const buf = ctx.createBuffer(2, len, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return buf;
+    }
+
+    function refreshFxRack() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (fxDelayWet) {
+        fxDelayWet.gain.setTargetAtTime(fxEnabled.delay ? Math.max(0.0001, fxDelayMix) : 0.0001, now, 0.02);
+      }
+      if (fxReverbWet) {
+        fxReverbWet.gain.setTargetAtTime(fxEnabled.reverb ? Math.max(0.0001, fxReverbMix) : 0.0001, now, 0.02);
+      }
+      if (masterBus) {
+        masterBus.ratio.setTargetAtTime(fxEnabled.limiter ? 8 : 2, now, 0.02);
+      }
+    }
+
+    window.toggleFxSlot = (slot) => {
+      fxEnabled[slot] = !fxEnabled[slot];
+      const mapBtn = {
+        delay: "fxDelayBtn",
+        reverb: "fxReverbBtn",
+        chorus: "fxChorusBtn",
+        limiter: "fxLimiterBtn",
+      };
+      const btn = document.getElementById(mapBtn[slot]);
+      if (btn) {
+        btn.textContent = fxEnabled[slot] ? "เปิดอยู่" : "ปิดอยู่";
+        btn.classList.toggle("fx-on", fxEnabled[slot]);
+      }
+      refreshFxRack();
+    };
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        comp.knee.setValueAtTime(18, audioCtx.currentTime);
+        comp.ratio.setValueAtTime(fxEnabled.limiter ? 8 : 2, audioCtx.currentTime);
+        comp.attack.setValueAtTime(0.015, audioCtx.currentTime);
+        comp.release.setValueAtTime(0.18, audioCtx.currentTime);
+        comp.connect(audioCtx.destination);
+
+        const delay = audioCtx.createDelay(1.0);
+        delay.delayTime.setValueAtTime(0.24, audioCtx.currentTime);
+        const fb = audioCtx.createGain();
+        fb.gain.setValueAtTime(0.32, audioCtx.currentTime);
+        const delayWet = audioCtx.createGain();
+        delayWet.gain.setValueAtTime(fxEnabled.delay ? Math.max(0.0001, fxDelayMix) : 0.0001, audioCtx.currentTime);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(delayWet);
+        delayWet.connect(comp);
+
+        const rev = audioCtx.createConvolver();
+        rev.buffer = buildImpulseBuffer(audioCtx, 1.5, 2.2);
+        const revWet = audioCtx.createGain();
+        revWet.gain.setValueAtTime(fxEnabled.reverb ? Math.max(0.0001, fxReverbMix) : 0.0001, audioCtx.currentTime);
+        rev.connect(revWet);
+        revWet.connect(comp);
+
+        comp.connect(delay);
+        comp.connect(rev);
+
+        masterBus = comp;
+        fxDelayNode = delay;
+        fxDelayFeedback = fb;
+        fxDelayWet = delayWet;
+        fxReverbNode = rev;
+        fxReverbWet = revWet;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function syncTrackSelectOptions() {
+      const sel = document.getElementById("editTrackSelect");
+      if (!sel) return;
+      sel.innerHTML = "";
+      laneData.forEach((ln, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = ln.name;
+        sel.appendChild(opt);
+      });
+      if (selectedLaneIdx >= laneData.length) selectedLaneIdx = 0;
+      sel.value = selectedLaneIdx;
+      syncToneSelector();
+    }
+
+    window.addNewTrack = () => {
+      saveUndoSnapshot();
+      const idxNum = customTrackCounter++;
+      const colorCls = extraColors[(idxNum - 1) % extraColors.length];
+      const freqSet = extraFreqSets[(idxNum - 1) % extraFreqSets.length];
+      const newTrack = {
+        icon: "🎹",
+        name: `TRACK +${idxNum}`,
+        cls: colorCls,
+        label: "Roland Pad",
+        clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0],
+        freqs: freqSet,
+        vol: 0.75,
+        ampScale: 0.050,
+        tone: "rolandPad",
+        isExtra: true,
+      };
+      laneData.push(newTrack);
+      selectedLaneIdx = laneData.length - 1;
+      syncTrackSelectOptions();
+      renderLanes();
+      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" (โทน Roland Pad) เรียบร้อยแล้ว`);
+    };
+
+    window.setTrackVolume = (laneIdx, val01) => {
+      const ln = laneData[laneIdx];
+      if (!ln) return;
+      ln.vol = Math.max(0, Math.min(1.2, Number(val01)));
+      const pctEl = document.getElementById(`laneVolPct-${laneIdx}`);
+      if (pctEl) pctEl.textContent = `${Math.round(ln.vol * 100)}%`;
+
+      if (ln.recKey) {
+        recMix[ln.recKey].vol = ln.vol;
+      } else if (ln.wavIdx !== undefined) {
+        wavSlots[ln.wavIdx].vol = ln.vol;
+        updateWavLoopGain(ln.wavIdx);
+      } else if (laneIdx === 8) {
+        audioTrackVol = ln.vol;
+        const sl = document.getElementById("audioVolSlider");
+        if (sl) sl.value = Math.min(100, Math.round(ln.vol * 100));
+        if (continuousGain && audioCtx) {
+          continuousGain.gain.setTargetAtTime(Math.max(0.0001, audioTrackVol * 0.85), audioCtx.currentTime, 0.02);
+        }
+      }
+    };
+
+    window.setTrackVolumeByRec = (slot, val) => {
+      const v = Number(val);
+      recMix[slot].vol = v;
+      const mapIdx = { khaen: 5, vocal: 6, drums: 7 };
+      const idx = mapIdx[slot];
+      if (idx !== undefined) {
+        laneData[idx].vol = v;
+        const inp = document.getElementById(`laneVolInp-${idx}`);
+        const pct = document.getElementById(`laneVolPct-${idx}`);
+        if (inp) inp.value = Math.round(v * 100);
+        if (pct) pct.textContent = `${Math.round(v * 100)}%`;
+      }
+    };
+
+    function renderDrumSequencer() {
+      const box = document.getElementById("drumSequencer");
+      if (!box) return;
+      const rows = [
+        { key: "kick",  label: "Kick กลองใหญ่" },
+        { key: "snare", label: "Snare สแนร์" },
+        { key: "hat",   label: "Hi-Hat ไฮแฮต" },
+      ];
+      box.innerHTML = "";
+      rows.forEach(r => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "drum-seq-row";
+        const lbl = document.createElement("div");
+        lbl.className = "drum-inst-label";
+        lbl.textContent = r.label;
+        rowEl.appendChild(lbl);
+
+        for (let s = 0; s < 16; s++) {
+          const btn = document.createElement("button");
+          const on = Boolean(drumSeq[r.key][s]);
+          btn.className = `d-step-btn ${r.key} ${on ? "on" : ""} ${s === (step % 16) ? "cur" : ""}`;
+          btn.dataset.dstep = s;
+          btn.textContent = on ? "●" : (s + 1);
+          btn.onclick = () => {
+            saveUndoSnapshot();
+            drumSeq[r.key][s] = on ? 0 : 1;
+            renderDrumSequencer();
+            if (!on) triggerDrum(r.key === "hat" ? "hat" : r.key, 0.75 * vel);
+          };
+          rowEl.appendChild(btn);
+        }
+        box.appendChild(rowEl);
+      });
+    }
+
+    window.loadDrumPattern = (mode) => {
+      saveUndoSnapshot();
+      if (mode === "clear") {
+        drumSeq.kick.fill(0);
+        drumSeq.snare.fill(0);
+        drumSeq.hat.fill(0);
+      } else if (mode === "molam") {
+        drumSeq.kick  = [1,0,0,1, 1,0,0,0, 1,0,1,0, 1,0,0,0];
+        drumSeq.snare = [0,0,1,0, 1,0,0,1, 0,0,1,0, 1,0,1,0];
+        drumSeq.hat   = [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1];
+      } else {
+        drumSeq.kick  = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0];
+        drumSeq.snare = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+        drumSeq.hat   = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
+      }
+      renderDrumSequencer();
+      setEditMsg(`อัปเดตจังหวะกลอง (${mode}) แล้ว`);
+    };
 
     function updateUndoUi() {
       const btn = document.getElementById("undoBtn");
@@ -575,26 +1241,60 @@
     function saveUndoSnapshot() {
       undoSnapshot = {
         selectedLaneIdx,
-        clips: laneData.map(ln => [...ln.clip]),
-        chordLabel: laneData[4].label,
-        chordFreqs: [...laneData[4].freqs],
+        customTrackCounter,
+        lanesSnapshot: laneData.map(ln => ({
+          icon: ln.icon,
+          name: ln.name,
+          cls: ln.cls,
+          label: ln.label,
+          clip: [...ln.clip],
+          freqs: ln.freqs ? [...ln.freqs] : [],
+          vol: ln.vol,
+          ampScale: ln.ampScale,
+          tone: ln.tone,
+          recKey: ln.recKey,
+          wavIdx: ln.wavIdx,
+          isExtra: Boolean(ln.isExtra),
+        })),
+        drums: {
+          kick: [...drumSeq.kick],
+          snare: [...drumSeq.snare],
+          hat: [...drumSeq.hat],
+        },
       };
       updateUndoUi();
     }
 
     window.undoLastChange = () => {
       if (!undoSnapshot) return;
-      undoSnapshot.clips.forEach((arr, i) => {
-        if (laneData[i]) laneData[i].clip = [...arr];
+      laneData.length = 0;
+      undoSnapshot.lanesSnapshot.forEach(item => {
+        laneData.push({
+          icon: item.icon,
+          name: item.name,
+          cls: item.cls,
+          label: item.label,
+          clip: [...item.clip],
+          freqs: [...item.freqs],
+          vol: item.vol,
+          ampScale: item.ampScale,
+          tone: item.tone,
+          recKey: item.recKey,
+          wavIdx: item.wavIdx,
+          isExtra: item.isExtra,
+        });
       });
-      laneData[4].label = undoSnapshot.chordLabel;
-      laneData[4].freqs = [...undoSnapshot.chordFreqs];
-      selectedLaneIdx = undoSnapshot.selectedLaneIdx;
-      editTrackSelect.value = selectedLaneIdx;
+      customTrackCounter = undoSnapshot.customTrackCounter;
+      drumSeq.kick = [...undoSnapshot.drums.kick];
+      drumSeq.snare = [...undoSnapshot.drums.snare];
+      drumSeq.hat = [...undoSnapshot.drums.hat];
+      selectedLaneIdx = Math.min(undoSnapshot.selectedLaneIdx, laneData.length - 1);
+      syncTrackSelectOptions();
       rangeStart = null;
       undoSnapshot = null;
       updateUndoUi();
       renderLanes();
+      renderDrumSequencer();
       setEditMsg("ย้อนกลับ 1 ครั้งเรียบร้อยแล้ว");
     };
 
@@ -617,7 +1317,7 @@
     window.placeAudioFullTrack = () => {
       saveUndoSnapshot();
       selectedLaneIdx = 8;
-      editTrackSelect.value = 8;
+      syncTrackSelectOptions();
       laneData[8].clip.fill(1);
       renderLanes();
       setEditMsg("วางแถบยาวลงแทร็ก MP3/WAV เรียบร้อย");
@@ -645,14 +1345,14 @@
 
     function handleCellTapOrDrag(laneIdx, sIdx, isInitialDown) {
       selectedLaneIdx = laneIdx;
-      editTrackSelect.value = laneIdx;
+      syncTrackSelectOptions();
 
       if (dragMode === "range") {
         if (!isInitialDown) return;
         if (rangeStart === null || rangeStart.lane !== laneIdx) {
           rangeStart = { lane: laneIdx, step: sIdx };
           renderLanes();
-          setEditMsg(`เลือกจุดเริ่มต้นช่อง ${sIdx + 9} แล้ว — จิ้มช่องปลายทางได้เลย`);
+          setEditMsg(`เลือกจุดเริ่มต้นช่อง ${sIdx + 1} แล้ว — จิ้มช่องปลายทางได้เลย`);
         } else {
           saveUndoSnapshot();
           const from = Math.min(rangeStart.step, sIdx);
@@ -660,7 +1360,7 @@
           for (let k = from; k <= to; k++) laneData[laneIdx].clip[k] = 1;
           rangeStart = null;
           renderLanes();
-          setEditMsg(`เชื่อมแถบยาวช่อง ${from + 9} ถึง ${to + 9} แล้ว`);
+          setEditMsg(`เชื่อมแถบยาวช่อง ${from + 1} ถึง ${to + 1} แล้ว`);
         }
         return;
       }
@@ -678,26 +1378,8 @@
       renderLanes();
     }
 
-    function ensureAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-16, audioCtx.currentTime);
-        comp.knee.setValueAtTime(18, audioCtx.currentTime);
-        comp.ratio.setValueAtTime(4, audioCtx.currentTime);
-        comp.attack.setValueAtTime(0.015, audioCtx.currentTime);
-        comp.release.setValueAtTime(0.18, audioCtx.currentTime);
-        comp.connect(audioCtx.destination);
-        masterBus = comp;
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-    }
-
     window.updateAudioVolume = (v) => {
-      audioTrackVol = v;
-      if (continuousGain && audioCtx) {
-        continuousGain.gain.setTargetAtTime(Math.max(0.0001, audioTrackVol * 0.85), audioCtx.currentTime, 0.02);
-      }
+      setTrackVolume(8, Number(v));
     };
 
     function refreshLiveAudioEq() {
@@ -738,11 +1420,9 @@
       src.buffer = importedBuffer;
       src.loop = true;
 
-      // เส้นทาง Dry (สเตอริโอปกติ)
       const dryGain = audioCtx.createGain();
       dryGain.gain.setValueAtTime(Math.max(0.0001, 1 - activeCut * 0.85), now);
 
-      // เส้นทางหักล้างเสียงกลางสเตอริโอ (L - R) แบบเดียวกับ Phase/Center Cancel
       const splitter = audioCtx.createChannelSplitter(2);
       const merger = audioCtx.createChannelMerger(2);
       const invRight = audioCtx.createGain();
@@ -770,13 +1450,11 @@
       highEq.Q.setValueAtTime(highBw, now);
 
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(Math.max(0.001, audioTrackVol * 0.85), now + 0.03);
+      gain.gain.linearRampToValueAtTime(Math.max(0.0001, audioTrackVol * 0.85), now + 0.03);
 
-      // เชื่อม Dry
       src.connect(dryGain);
       dryGain.connect(vocalNotch);
 
-      // เชื่อม L - R (Center Cancel) ถ้าไฟล์มีอย่างน้อย 2 แชนแนล
       if (importedBuffer.numberOfChannels >= 2) {
         src.connect(splitter);
         splitter.connect(merger, 0, 0);
@@ -824,7 +1502,7 @@
       const quickLbl = document.getElementById("vcQuickStatus");
       if (quickLbl) {
         quickLbl.textContent = vocalCutEnabled ? "กำลังตัดเสียงกลาง L-R + EQ" : "ปิดอยู่";
-        quickLbl.style.color = vocalCutEnabled ? "#34d399" : "#94a3b8";
+        quickLbl.style.color = vocalCutEnabled ? "#4ade80" : "#9ca3af";
       }
     }
 
@@ -912,7 +1590,7 @@
       document.getElementById(`recInfo-${slot}`).textContent = "ล้างเสียงที่อัดแล้ว";
     };
 
-    function playRecBuffer(slot, durSec = 0.5) {
+    function playRecBuffer(slot, durSec = 0.5, extraVol = 1.0) {
       const buf = recordedBuffers[slot];
       if (!buf || !canPlayRec(slot)) return;
       ensureAudio();
@@ -920,8 +1598,9 @@
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = buf;
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(Math.max(0.001, recMix[slot].vol), now + 0.02);
+      const finalVol = Math.max(0.0001, recMix[slot].vol * extraVol);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(finalVol, now + 0.02);
       src.connect(gain);
       gain.connect(masterBus || audioCtx.destination);
       const offset = ((step % 16) / 16) * buf.duration;
@@ -933,14 +1612,6 @@
       document.getElementById("outModeBtn").textContent = silkyMode ? "Silky (Tube EQ)" : "Line (Clean)";
       refreshLiveAudioEq();
     };
-
-    const editTrackSelect = document.getElementById("editTrackSelect");
-    laneData.forEach((ln, i) => {
-      const opt = document.createElement("option");
-      opt.value = i;
-      opt.textContent = ln.name;
-      editTrackSelect.appendChild(opt);
-    });
 
     function setEditMsg(msg) {
       document.getElementById("editStatus").textContent = msg;
@@ -1002,7 +1673,7 @@
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
         chordLane.clip.fill(1);
-        playFreqs(qc.freqs, 0.5, 0.11 * vel, "sine");
+        playRolandVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "rolandPad");
         renderLanes();
         setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
       };
@@ -1019,6 +1690,7 @@
         importedBuffer = await audioCtx.decodeAudioData(arrBuf);
         saveUndoSnapshot();
         document.getElementById("audioFileName").textContent = `${file.name} (${importedBuffer.duration.toFixed(1)}s)`;
+        laneData[8].label = file.name.replace(/\.[^/.]+$/, "");
         laneData[8].clip.fill(1);
         renderLanes();
         setEditMsg(`โหลดเพลงแล้วและวางยาวลงแทร็ก MP3/WAV อัตโนมัติ`);
@@ -1036,7 +1708,7 @@
     };
 
     const ruler = document.getElementById("ruler");
-    ruler.innerHTML = "<div>Track</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 9}</div>`).join("");
+    ruler.innerHTML = "<div style='padding-left:8px; font-weight:700;'>Track & Volume</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 1}</div>`).join("");
 
     const lanesEl = document.getElementById("lanes");
     function renderLanes() {
@@ -1046,14 +1718,44 @@
         row.className = "t-lane";
         const hdr = document.createElement("div");
         hdr.className = `lane-hdr ${idx === selectedLaneIdx ? "selected" : ""}`;
-        hdr.innerHTML = `<span class="r-badge">R</span><span>${ln.name}</span>`;
+
+        const iconBox = document.createElement("div");
+        iconBox.className = "inst-icon-box";
+        iconBox.textContent = ln.icon || "🎵";
+
+        const metaCol = document.createElement("div");
+        metaCol.className = "lane-meta-col";
+
+        const topLine = document.createElement("div");
+        topLine.className = "lane-top-line";
+        topLine.innerHTML = `<span class="lane-title-txt">${ln.name}</span><span id="laneVolPct-${idx}" style="font-size:9px; color:#4ade80;">${Math.round(ln.vol * 100)}%</span>`;
+
+        const volLine = document.createElement("div");
+        volLine.className = "lane-vol-line";
+        const volInp = document.createElement("input");
+        volInp.type = "range";
+        volInp.min = "0";
+        volInp.max = "120";
+        volInp.value = Math.round(ln.vol * 100);
+        volInp.id = `laneVolInp-${idx}`;
+        volInp.onpointerdown = (ev) => ev.stopPropagation();
+        volInp.oninput = (ev) => {
+          setTrackVolume(idx, Number(ev.target.value) / 100);
+        };
+
         hdr.onclick = () => {
           selectedLaneIdx = idx;
-          editTrackSelect.value = idx;
+          syncTrackSelectOptions();
           rangeStart = null;
           renderLanes();
           setEditMsg(`เลือกแทร็ก ${ln.name} แล้ว — กด "ยาวทั้งแทร็ก" ได้เลย`);
         };
+
+        volLine.appendChild(volInp);
+        metaCol.appendChild(topLine);
+        metaCol.appendChild(volLine);
+        hdr.appendChild(iconBox);
+        hdr.appendChild(metaCol);
         row.appendChild(hdr);
 
         for (let s = 0; s < 16; s++) {
@@ -1117,7 +1819,7 @@
       el.textContent = k.n;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playFreqs([k.f], 0.35, 0.12 * vel, "sine");
+        playRolandVoice([k.f], 0.35, 0.12 * vel, "rolandPad");
         setTimeout(() => el.classList.remove("hit"), 120);
       };
       bottomKeys.appendChild(el);
@@ -1147,7 +1849,7 @@
       el.textContent = c.name;
       el.onpointerdown = () => {
         el.classList.add("hit");
-        playFreqs(c.freqs, 0.45, 0.11 * vel, "sine");
+        playRolandVoice(c.freqs, 0.45, 0.11 * vel, "rolandPad");
         setTimeout(() => el.classList.remove("hit"), 130);
       };
       (c.minor ? minorRow : majorRow).appendChild(el);
@@ -1180,39 +1882,8 @@
       drumPads.appendChild(el);
     });
 
-    function playFreqs(freqs, dur, amp, waveType) {
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const attack = 0.025;
-      const release = Math.max(0.08, dur * 0.75);
-      const stopAt = now + dur + release;
-
-      freqs.forEach(f => {
-        const osc = audioCtx.createOscillator();
-        const lp = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        osc.type = waveType === "sine" ? "sine" : (silkyMode ? "sine" : "triangle");
-        osc.frequency.setValueAtTime(f, now);
-
-        lp.type = "lowpass";
-        lp.frequency.setValueAtTime(Math.min(filterCutoff, 2800), now);
-        lp.Q.setValueAtTime(1.0, now);
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(Math.max(0.001, amp), now + attack);
-        gain.gain.setTargetAtTime(0.0001, now + dur, release / 3);
-
-        osc.connect(lp);
-        lp.connect(gain);
-        gain.connect(masterBus || audioCtx.destination);
-
-        osc.start(now);
-        osc.stop(stopAt + 0.03);
-      });
-    }
-
     function triggerDrum(type, gainScale) {
+      if (gainScale <= 0.0001) return;
       ensureAudio();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -1221,27 +1892,27 @@
         osc.type = "sine";
         osc.frequency.setValueAtTime(115, now);
         osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.32 * gainScale * (0.75 + bassEnh * 0.35), now + 0.01);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.32 * gainScale * (0.75 + bassEnh * 0.35)), now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
       } else if (type === "snare") {
         osc.type = "sine";
         osc.frequency.setValueAtTime(210, now);
         osc.frequency.exponentialRampToValueAtTime(105, now + 0.1);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.18 * gainScale, now + 0.008);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.18 * gainScale), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
       } else if (type === "bass") {
         osc.type = "sine";
         osc.frequency.setValueAtTime(65.41, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.2 * gainScale * (0.75 + bassEnh * 0.35), now + 0.02);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.2 * gainScale * (0.75 + bassEnh * 0.35)), now + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
       } else {
         osc.type = "sine";
         osc.frequency.setValueAtTime(type === "cow" ? 540 : 880, now);
         gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(0.06 * gainScale, now + 0.008);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.06 * gainScale), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + (type === "hatOpen" ? 0.18 : 0.07));
       }
       osc.connect(gain);
@@ -1284,27 +1955,49 @@
       document.querySelectorAll(".clip-cell").forEach(b => {
         b.classList.toggle("cur", Number(b.dataset.step) === cur);
       });
-      document.getElementById("lcd").textContent = `${bpm.toFixed(1)} BPM | 4/4 C maj | Step ${cur + 1}/16`;
+      document.querySelectorAll(".d-step-btn").forEach(b => {
+        b.classList.toggle("cur", Number(b.dataset.dstep) === cur);
+      });
+      document.getElementById("lcd").textContent = `${bpm.toFixed(1)} BPM | 4/4 C maj | Bar ${cur + 1}/16`;
       const mini = document.getElementById("miniStepLcd");
       if (mini) mini.textContent = `${bpm.toFixed(1)} BPM • Step ${cur + 1}/16`;
     }
 
     function playStep(s) {
       markStep(s);
-      if (laneData[0].clip[s]) playFreqs(laneData[0].freqs, 0.28, 0.055, "sine");
-      if (laneData[1].clip[s]) playFreqs(laneData[1].freqs, 0.26, 0.045, "sine");
-      if (laneData[2].clip[s]) playFreqs(laneData[2].freqs, 0.30, 0.045, "sine");
-      if (laneData[3].clip[s]) playFreqs([587.33 + (s % 4) * 65], 0.24, 0.05, "sine");
-      if (laneData[4].clip[s]) playFreqs(laneData[4].freqs, 0.34, 0.06, "sine");
-      if (laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.5);
-      if (laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.5);
-      if (laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.5);
+      triggerMetronome(s);
+      for (let i = 0; i <= 4; i++) {
+        const ln = laneData[i];
+        if (ln && ln.clip[s]) {
+          playRolandVoice(ln.freqs, 0.28, ln.ampScale * ln.vol, ln.tone || "rolandPad");
+        }
+      }
+      if (laneData[5] && laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.5, laneData[5].vol);
+      if (laneData[6] && laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.5, laneData[6].vol);
+      if (laneData[7] && laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.5, laneData[7].vol);
+
+      if (laneData[9] && laneData[9].clip[s]) triggerWavStep(0, 0.45);
+      if (laneData[10] && laneData[10].clip[s]) triggerWavStep(1, 0.45);
+
+      for (let i = 11; i < laneData.length; i++) {
+        const extraLn = laneData[i];
+        if (extraLn && extraLn.clip[s] && extraLn.freqs && extraLn.freqs.length) {
+          playRolandVoice(extraLn.freqs, 0.28, (extraLn.ampScale || 0.05) * extraLn.vol, extraLn.tone || "rolandPad");
+        }
+      }
+
+      const drumVolScale = (laneData[7] ? laneData[7].vol : 1) * vel;
+      if (drumSeq.kick[s]) triggerDrum("kick", drumVolScale);
+      if (drumSeq.snare[s]) triggerDrum("snare", drumVolScale);
+      if (drumSeq.hat[s]) triggerDrum("hat", drumVolScale);
     }
 
     function startPlayback() {
       if (timer) return;
       ensureAudio();
       startContinuousAudio();
+      startWavLoop(0);
+      startWavLoop(1);
       updatePlayUi(true);
       const stepMs = (((60 / bpm) / 4) * 1000) / repeatMult;
       const tick = () => {
@@ -1321,6 +2014,8 @@
       timer = null;
       step = 0;
       stopContinuousAudio();
+      stopWavLoop(0);
+      stopWavLoop(1);
       updatePlayUi(false);
       markStep(0);
     }
@@ -1332,10 +2027,13 @@
       btn.onclick = stopPlayback;
     });
 
+    syncTrackSelectOptions();
+    renderDrumSequencer();
     renderLanes();
     markStep(0);
     updateVocalCutUi();
+    updateMetronomeUi();
     updateUndoUi();
   </script>
 </body>
-          </html>
+  </html>
