@@ -127,27 +127,38 @@
       padding: 6px; overflow-x: auto; touch-action: pan-y;
     }
     .ruler {
-      display: grid; grid-template-columns: 184px repeat(16, 28px); gap: 0;
+      display: grid; grid-template-columns: 204px repeat(16, 28px); gap: 0;
       font-size: 10px; color: #9ca3af; margin-bottom: 4px; width: max-content;
       background: #202329; border-radius: 6px; padding: 3px 0;
     }
     .t-lane {
-      display: grid; grid-template-columns: 184px repeat(16, 28px); gap: 0;
+      display: grid; grid-template-columns: 204px repeat(16, 28px); gap: 0;
       align-items: center; margin-bottom: 4px; width: max-content; touch-action: none;
     }
     .lane-hdr {
       min-height: 40px; border-radius: 7px;
       background: linear-gradient(180deg, #2d3139, #22252b);
       border: 1px solid #3e434e;
-      display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+      display: flex; align-items: center; gap: 5px; padding: 4px 6px;
       font-size: 10px; font-weight: 700; margin-right: 4px; cursor: pointer;
     }
     .lane-hdr.selected { outline: 2px solid #4ade80; background: #26332b; }
+
+    .icon-chk-wrap {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 9px; color: #cbd5e1; background: #16181d;
+      border: 1px solid #383e49; border-radius: 5px; padding: 2px 4px;
+      flex-shrink: 0; cursor: pointer;
+    }
+    .icon-chk-wrap input[type="checkbox"] {
+      width: 11px; height: 11px; margin: 0; accent-color: #22c55e; cursor: pointer;
+    }
+
     .inst-icon-box {
-      width: 28px; height: 28px; border-radius: 6px;
+      width: 26px; height: 26px; border-radius: 6px;
       background: #181a1f; border: 1px solid #3c424d;
       display: flex; align-items: center; justify-content: center;
-      font-size: 15px; flex-shrink: 0;
+      font-size: 14px; flex-shrink: 0;
     }
     .lane-meta-col { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
     .lane-top-line { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
@@ -256,8 +267,8 @@
 
     @media (min-width: 768px) {
       .panel { max-width: 1180px; margin: 0 auto; padding: 12px; }
-      .ruler { grid-template-columns: 212px repeat(16, 44px); font-size: 11px; }
-      .t-lane { grid-template-columns: 212px repeat(16, 44px); }
+      .ruler { grid-template-columns: 232px repeat(16, 44px); font-size: 11px; }
+      .t-lane { grid-template-columns: 232px repeat(16, 44px); }
       .drum-seq-row { grid-template-columns: 114px repeat(16, 42px); }
       .d-step-btn { width: 42px; height: 32px; font-size: 10px; }
       .lane-hdr { min-height: 46px; font-size: 11px; padding: 5px 8px; }
@@ -302,6 +313,8 @@
       <strong>BAO SAKON MIXER • ปรับ BPM ได้สด + เมโทรนอม + โหลด WAV + โทน Synth</strong>
       <div class="row">
         <button class="add-track-btn" onclick="addNewTrack()">+ เพิ่ม Track</button>
+        <button onclick="setAllIconsVisible(true)">🖼️ ติ๊กโชว์รูปทั้งหมด</button>
+        <button onclick="setAllIconsVisible(false)">ซ่อนรูปทั้งหมด</button>
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
         <button onclick="loadBeatPreset('long')">ยาวทั้งบีท</button>
         <button onclick="loadBeatPreset('clear')">ล้างทั้งหมด</button>
@@ -421,11 +434,21 @@
         <button id="paintModeBtn" class="mode-on" onclick="setDragMode('paint')">✏️ วางแถว</button>
         <button id="eraseModeBtn" onclick="setDragMode('erase')">🧽 ลบแถว</button>
         <button id="rangeModeBtn" onclick="setDragMode('range')">📍 แตะต้น-ปลาย</button>
-        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector();"></select>
+        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector(); syncIconSelector();"></select>
         <select id="laneToneSelect" onchange="changeSelectedLaneTone(this.value)">
           <option value="synthPad">โทน: Synth Pad (อุ่นกว้าง)</option>
           <option value="synthOrgan">โทน: Synth Organ (ดรอว์บาร์ใส)</option>
           <option value="synthBrass">โทน: Synth Brass (ซินธ์บราส)</option>
+        </select>
+        <select id="laneIconSelect" onchange="changeSelectedLaneIcon(this.value)">
+          <option value="🎸">รูป: กีตาร์ (🎸)</option>
+          <option value="🥁">รูป: กลอง (🥁)</option>
+          <option value="🎹">รูป: คีย์บอร์ด (🎹)</option>
+          <option value="🎺">รูป: บราส/เป่า (🎺)</option>
+          <option value="🪈">รูป: แคน (🪈)</option>
+          <option value="🎤">รูป: ไมค์/ร้อง (🎤)</option>
+          <option value="🎼">รูป: ไฟล์เพลง (🎼)</option>
+          <option value="📦">รูป: แพ็ก WAV (📦)</option>
         </select>
         <button class="accent" onclick="fillLane()">ยาวทั้งแทร็ก</button>
         <button onclick="copyLane()">Copy</button>
@@ -434,7 +457,7 @@
         <button onclick="shiftLane(-1)">◀ เลื่อน</button>
         <button onclick="shiftLane(1)">เลื่อน ▶</button>
       </div>
-      <div id="editStatus" style="color:#4ade80;">เลือกแทร็กแล้วเปลี่ยนโทน Synth หรือลากวางแถบคลิปบนไทม์ไลน์ได้เลย</div>
+      <div id="editStatus" style="color:#4ade80;">ติ๊กช่อง "รูป" หน้าแทร็กเพื่อเปิดแสดงไอคอนเมื่อกำหนดเสียงของแทร็กนั้น</div>
     </div>
 
     <div class="chord-strip-bar">
@@ -777,18 +800,52 @@
     ];
 
     const laneData = [
-      { icon: "🎹", name: "SONGSTA 1", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "synthPad" },
-      { icon: "🎹", name: "SONGSTA 2", cls: "c-gb-emerald", label: "Synth Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "synthOrgan" },
-      { icon: "🎸", name: "SONGSTA 3", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "synthPad" },
-      { icon: "🎺", name: "LEAD",      cls: "c-gb-emerald", label: "Synth Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "synthBrass" },
-      { icon: "🎸", name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",     clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "synthPad" },
-      { icon: "🪈", name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
-      { icon: "🎤", name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
-      { icon: "🥁", name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
-      { icon: "🎼", name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
-      { icon: "📦", name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
-      { icon: "📦", name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
+      { icon: "🎹", showIcon: false, name: "SONGSTA 1", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "synthPad" },
+      { icon: "🎹", showIcon: false, name: "SONGSTA 2", cls: "c-gb-emerald", label: "Synth Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "synthOrgan" },
+      { icon: "🎸", showIcon: false, name: "SONGSTA 3", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "synthPad" },
+      { icon: "🎺", showIcon: false, name: "LEAD",      cls: "c-gb-emerald", label: "Synth Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "synthBrass" },
+      { icon: "🎸", showIcon: false, name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",     clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "synthPad" },
+      { icon: "🪈", showIcon: false, name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
+      { icon: "🎤", showIcon: false, name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
+      { icon: "🥁", showIcon: false, name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
+      { icon: "🎼", showIcon: false, name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
+      { icon: "📦", showIcon: false, name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
+      { icon: "📦", showIcon: false, name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
     ];
+
+    function syncIconSelector() {
+      const iconSel = document.getElementById("laneIconSelect");
+      const ln = laneData[selectedLaneIdx];
+      if (iconSel && ln && ln.icon) {
+        iconSel.value = ln.icon;
+      }
+    }
+
+    window.changeSelectedLaneIcon = (iconVal) => {
+      const ln = laneData[selectedLaneIdx];
+      if (!ln) return;
+      saveUndoSnapshot();
+      ln.icon = iconVal;
+      ln.showIcon = true;
+      renderLanes();
+      setEditMsg(`กำหนดรูปแทร็ก ${ln.name} เป็น ${iconVal} และเปิดแสดงรูปแล้ว`);
+    };
+
+    window.toggleLaneIconCheckbox = (laneIdx, checked) => {
+      const ln = laneData[laneIdx];
+      if (!ln) return;
+      saveUndoSnapshot();
+      ln.showIcon = Boolean(checked);
+      renderLanes();
+      setEditMsg(ln.showIcon ? `เปิดแสดงรูป ${ln.icon} ของ ${ln.name} แล้ว` : `ซ่อนรูปของ ${ln.name} แล้ว`);
+    };
+
+    window.setAllIconsVisible = (visible) => {
+      saveUndoSnapshot();
+      laneData.forEach(ln => { ln.showIcon = Boolean(visible); });
+      renderLanes();
+      setEditMsg(visible ? "ติ๊กเปิดแสดงรูปทุกแทร็กแล้ว" : "ซ่อนรูปทุกแทร็กแล้ว");
+    };
 
     function getStepIntervalMs() {
       return (((60 / bpm) / 4) * 1000) / repeatMult;
@@ -895,9 +952,11 @@
         const targetLaneIdx = idx === 0 ? 9 : 10;
         if (laneData[targetLaneIdx]) {
           laneData[targetLaneIdx].label = file.name.replace(/\.[^/.]+$/, "");
+          laneData[targetLaneIdx].icon = "📦";
           laneData[targetLaneIdx].clip.fill(1);
         }
         renderLanes();
+        syncIconSelector();
         setEditMsg(`โหลดไฟล์ ${file.name} ลง WAV ${idx + 1} เรียบร้อย`);
         if (timer) restartExtraWavLoops();
       } catch (err) {
@@ -988,11 +1047,19 @@
       if (!ln || !ln.tone) return;
       saveUndoSnapshot();
       ln.tone = toneVal;
-      if (toneVal === "synthOrgan") ln.label = "Synth Organ";
-      else if (toneVal === "synthBrass") ln.label = "Synth Brass";
-      else ln.label = "Synth Pad";
+      if (toneVal === "synthOrgan") {
+        ln.label = "Synth Organ";
+        ln.icon = "🎹";
+      } else if (toneVal === "synthBrass") {
+        ln.label = "Synth Brass";
+        ln.icon = "🎺";
+      } else {
+        ln.label = "Synth Pad";
+        ln.icon = ln.name === "CHORDS" || ln.name === "SONGSTA 3" ? "🎸" : "🎹";
+      }
       renderLanes();
-      setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว`);
+      syncIconSelector();
+      setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว (ติ๊กช่อง "รูป" เพื่อดูไอคอน ${ln.icon})`);
     };
 
     function playSynthVoice(freqs, dur, amp, toneMode) {
@@ -1162,6 +1229,7 @@
       if (selectedLaneIdx >= laneData.length) selectedLaneIdx = 0;
       sel.value = selectedLaneIdx;
       syncToneSelector();
+      syncIconSelector();
     }
 
     window.addNewTrack = () => {
@@ -1170,7 +1238,8 @@
       const colorCls = extraColors[(idxNum - 1) % extraColors.length];
       const freqSet = extraFreqSets[(idxNum - 1) % extraFreqSets.length];
       const newTrack = {
-        icon: "🎹",
+        icon: "🎸",
+        showIcon: false,
         name: `TRACK +${idxNum}`,
         cls: colorCls,
         label: "Synth Pad",
@@ -1185,7 +1254,7 @@
       selectedLaneIdx = laneData.length - 1;
       syncTrackSelectOptions();
       renderLanes();
-      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" (โทน Synth Pad) เรียบร้อยแล้ว`);
+      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" แล้ว (ติ๊กช่อง "รูป" เมื่อต้องการโชว์ไอคอน)`);
     };
 
     window.setTrackVolume = (laneIdx, val01) => {
@@ -1289,6 +1358,7 @@
         customTrackCounter,
         lanesSnapshot: laneData.map(ln => ({
           icon: ln.icon,
+          showIcon: Boolean(ln.showIcon),
           name: ln.name,
           cls: ln.cls,
           label: ln.label,
@@ -1316,6 +1386,7 @@
       undoSnapshot.lanesSnapshot.forEach(item => {
         laneData.push({
           icon: item.icon,
+          showIcon: Boolean(item.showIcon),
           name: item.name,
           cls: item.cls,
           label: item.label,
@@ -1721,9 +1792,11 @@
         const chordLane = laneData[4];
         chordLane.label = `Chord ${qc.name}`;
         chordLane.freqs = qc.freqs;
+        chordLane.icon = "🎸";
         chordLane.clip.fill(1);
         playSynthVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "synthPad");
         renderLanes();
+        syncIconSelector();
         setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
       };
       quickChordsEl.appendChild(btn);
@@ -1740,8 +1813,10 @@
         saveUndoSnapshot();
         document.getElementById("audioFileName").textContent = `${file.name} (${importedBuffer.duration.toFixed(1)}s)`;
         laneData[8].label = file.name.replace(/\.[^/.]+$/, "");
+        laneData[8].icon = "🎼";
         laneData[8].clip.fill(1);
         renderLanes();
+        syncIconSelector();
         setEditMsg(`โหลดเพลงแล้วและวางยาวลงแทร็ก MP3/WAV อัตโนมัติ`);
         if (timer) startContinuousAudio();
       } catch (err) {
@@ -1757,7 +1832,7 @@
     };
 
     const ruler = document.getElementById("ruler");
-    ruler.innerHTML = "<div style='padding-left:8px; font-weight:700;'>Track & Volume</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 1}</div>`).join("");
+    ruler.innerHTML = "<div style='padding-left:8px; font-weight:700;'>Track • Icon • Vol</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 1}</div>`).join("");
 
     const lanesEl = document.getElementById("lanes");
     function renderLanes() {
@@ -1768,9 +1843,24 @@
         const hdr = document.createElement("div");
         hdr.className = `lane-hdr ${idx === selectedLaneIdx ? "selected" : ""}`;
 
-        const iconBox = document.createElement("div");
-        iconBox.className = "inst-icon-box";
-        iconBox.textContent = ln.icon || "🎵";
+        const chkLabel = document.createElement("label");
+        chkLabel.className = "icon-chk-wrap";
+        chkLabel.title = "ติ๊กเพื่อแสดงรูปไอคอนของแทร็กนี้";
+        chkLabel.onpointerdown = (ev) => ev.stopPropagation();
+        chkLabel.onclick = (ev) => ev.stopPropagation();
+
+        const chkBox = document.createElement("input");
+        chkBox.type = "checkbox";
+        chkBox.checked = Boolean(ln.showIcon);
+        chkBox.onchange = (ev) => {
+          ev.stopPropagation();
+          toggleLaneIconCheckbox(idx, ev.target.checked);
+        };
+
+        const chkTxt = document.createElement("span");
+        chkTxt.textContent = "รูป";
+        chkLabel.appendChild(chkBox);
+        chkLabel.appendChild(chkTxt);
 
         const metaCol = document.createElement("div");
         metaCol.className = "lane-meta-col";
@@ -1803,7 +1893,15 @@
         volLine.appendChild(volInp);
         metaCol.appendChild(topLine);
         metaCol.appendChild(volLine);
-        hdr.appendChild(iconBox);
+        hdr.appendChild(chkLabel);
+
+        if (ln.showIcon) {
+          const iconBox = document.createElement("div");
+          iconBox.className = "inst-icon-box";
+          iconBox.textContent = ln.icon || "🎸";
+          hdr.appendChild(iconBox);
+        }
+
         hdr.appendChild(metaCol);
         row.appendChild(hdr);
 
