@@ -3,11 +3,322 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>BAO SAKON MIXER — BPM, Metronome, WAV & Synth Tones</title>
+  <title>BAO SAKON MIXER — Home Cover & Track Studio</title>
   <style>
+    :root {
+      --step-w: 28px;
+      --lane-h: 46px;
+      --hdr-w: 224px;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
-    body { margin: 0; background: #141619; color: #f3f4f6; }
+    body { margin: 0; background: #090b16; color: #f3f4f6; }
 
+    /* ===== หน้าปกแรก (HOME COVER SCREEN) ===== */
+    .home-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 75% 25%, rgba(168, 85, 247, 0.26), transparent 42%),
+        radial-gradient(circle at 22% 78%, rgba(6, 182, 212, 0.24), transparent 45%),
+        linear-gradient(160deg, #090b18 0%, #110c26 52%, #071324 100%);
+      padding: 14px 16px 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .home-cover.hidden {
+      display: none;
+    }
+    .hc-wrap {
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .hc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hc-eq-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 30px;
+    }
+    .hc-eq-bars span {
+      width: 4px;
+      border-radius: 99px;
+      background: linear-gradient(180deg, #38bdf8, #c084fc);
+    }
+    .hc-eq-bars span:nth-child(1) { height: 12px; }
+    .hc-eq-bars span:nth-child(2) { height: 22px; }
+    .hc-eq-bars span:nth-child(3) { height: 30px; }
+    .hc-eq-bars span:nth-child(4) { height: 18px; }
+    .hc-eq-bars span:nth-child(5) { height: 26px; }
+    .hc-brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+    .hc-brand-title em {
+      font-style: italic;
+      background: linear-gradient(90deg, #e879f9, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hc-brand-sub {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .hc-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hc-pro-pill {
+      background: linear-gradient(90deg, rgba(245,158,11,0.22), rgba(217,119,6,0.12));
+      border: 1px solid rgba(251,191,36,0.65);
+      color: #fde68a;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hc-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .hc-body {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .hc-sidebar {
+      background: linear-gradient(180deg, rgba(20, 24, 52, 0.85), rgba(11, 14, 34, 0.9));
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-radius: 16px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .hc-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 9px 10px;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hc-nav-item.active {
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      border-color: #c4b5fd;
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.45);
+    }
+
+    .hc-hero {
+      position: relative;
+      border-radius: 18px;
+      padding: 20px 22px;
+      min-height: 220px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 45%, rgba(56, 189, 248, 0.34), transparent 45%),
+        radial-gradient(circle at 60% 30%, rgba(192, 132, 252, 0.35), transparent 48%),
+        linear-gradient(125deg, #161038 0%, #24124d 45%, #0c2647 100%);
+      border: 1.5px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .hc-hero-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 470px;
+    }
+    .hc-hero-logo {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 0.98;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+    .hc-hero-logo span.b-part {
+      background: linear-gradient(180deg, #ffffff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hc-hero-logo span.m-part {
+      display: block;
+      font-style: italic;
+      background: linear-gradient(90deg, #e879f9, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hc-hero-desc {
+      margin-top: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+    .hc-start-btn {
+      margin-top: 14px;
+      background: linear-gradient(90deg, #ec4899, #8b5cf6 50%, #06b6d4);
+      border: 1.5px solid #e0f2fe;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(236, 72, 153, 0.55);
+    }
+    .hc-hero-art {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 56px;
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+    }
+
+    .hc-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .hc-card {
+      border-radius: 14px;
+      padding: 12px 11px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .hc-card:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .hc-card.c1 { background: linear-gradient(155deg, #4c1d95, #7e22ce); }
+    .hc-card.c2 { background: linear-gradient(155deg, #1e3a8a, #0284c7); }
+    .hc-card.c3 { background: linear-gradient(155deg, #701a75, #c026d3); }
+    .hc-card.c4 { background: linear-gradient(155deg, #064e3b, #0d9488); }
+    .hc-card.c5 { background: linear-gradient(155deg, #78350f, #d97706); }
+    .hc-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 26px;
+    }
+    .hc-card-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .hc-card-sub {
+      font-size: 10px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+    .hc-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .hc-arrow-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .hc-bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 12, 28, 0.94);
+      border-top: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 7px 14px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      z-index: 1000;
+    }
+    .hc-b-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .hc-b-btn.active {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: inset 0 -2px 0 #38bdf8;
+    }
+
+    @media (max-width: 820px) {
+      .hc-body { grid-template-columns: 1fr; }
+      .hc-sidebar { flex-direction: row; overflow-x: auto; }
+      .hc-nav-item { width: auto; white-space: nowrap; }
+      .hc-cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .hc-hero { flex-direction: column; align-items: flex-start; }
+      .hc-hero-logo { font-size: 30px; }
+    }
+
+    /* ===== หน้ามิกเซอร์หลัก ===== */
     .logic-topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: linear-gradient(180deg, #2b2e33, #1e2024);
@@ -20,16 +331,19 @@
     }
     button:hover, label.btn-file:hover { filter: brightness(1.14); }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.home-btn { background: linear-gradient(90deg, #7c3aed, #2563eb); border-color: #c4b5fd; font-weight: 800; color: #fff; }
     button.play { background: #16a34a; border-color: #4ade80; font-weight: 700; color: #fff; }
     button.play.playing { background: #22c55e; box-shadow: 0 0 12px rgba(34, 197, 94, 0.55); }
     button.metro-btn.active { background: #f59e0b; border-color: #fde68a; color: #111827; font-weight: 800; }
     button.tab.active { background: #22c55e; border-color: #86efac; color: #052e16; font-weight: 800; }
     button.accent { background: #0284c7; border-color: #7dd3fc; font-weight: 700; color: #fff; }
+    button.pianolo-toggle.active { background: #a855f7; border-color: #e9d5ff; color: #ffffff; font-weight: 800; }
     button.live-wav-btn { background: #ea580c; border-color: #fdba74; color: #ffffff; font-weight: 800; }
     button.live-wav-btn:active, button.live-wav-btn.hit { background: #fb923c; color: #111827; }
     button.add-track-btn { background: #10b981; border-color: #6ee7b7; color: #042f2e; font-weight: 800; }
     button.undo-btn { background: #b45309; border-color: #fbbf24; color: #fff; font-weight: 700; }
     button.mode-on { background: #0284c7; border-color: #7dd3fc; font-weight: 700; }
+    button.zoom-btn.active { background: #10b981; border-color: #6ee7b7; color: #042f2e; font-weight: 800; }
     button.fx-on { background: #10b981 !important; border-color: #6ee7b7 !important; font-weight: 700; color: #042f2e !important; }
     button.rec-btn { background: #b91c1c; border-color: #fca5a5; font-weight: 700; }
     button.rec-btn.recording { background: #ef4444; animation: pulse 1s infinite; }
@@ -57,10 +371,32 @@
     .panel { display: none; padding: 8px; }
     .panel.active { display: block; }
 
-    .gb-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar, .track-transport-bar, .drum-seq-box, .fx-rack-box, .wav-pack-box {
+    .gb-banner, .rec-box, .vocalcut-box, .edit-toolbar, .chord-strip-bar, .audio-bar, .track-transport-bar, .drum-seq-box, .fx-rack-box, .wav-pack-box, .pianolo-drawer {
       background: #1e2126; border: 1px solid #323741; border-radius: 10px;
       padding: 7px 9px; margin-bottom: 6px; font-size: 11px;
     }
+    .pianolo-drawer {
+      display: none;
+      background: #231f2e;
+      border-color: #6b46c1;
+    }
+    .pianolo-drawer.open { display: block; }
+    .pianolo-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pianolo-keys {
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px;
+    }
+    .pianolo-key {
+      height: 92px; border-radius: 0 0 9px 9px;
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      color: #0f172a; border: 1px solid #94a3b8;
+      display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+      padding-bottom: 7px; font-size: 11px; font-weight: 800;
+    }
+    .pianolo-key:active, .pianolo-key.hit { background: #a855f7; color: #ffffff; }
+
     .gb-banner {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       background: linear-gradient(90deg, rgba(34,197,94,0.18), rgba(14,165,233,0.14));
@@ -87,8 +423,8 @@
 
     .mix-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
     .mix-card { background: #1c1f24; border: 1px solid #323741; border-radius: 9px; padding: 6px; }
-    .m-active { background: #dc2626 !important; border-color: #fca5a5 !important; }
-    .s-active { background: #eab308 !important; color: #111 !important; border-color: #fef08a !important; font-weight: 700; }
+    .m-active { background: #dc2626 !important; border-color: #fca5a5 !important; color: #fff !important; }
+    .s-active { background: #eab308 !important; color: #111 !important; border-color: #fef08a !important; font-weight: 800; }
 
     .vocalcut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .vc-on { background: #10b981 !important; border-color: #6ee7b7 !important; font-weight: 700; color: #042f2e !important; }
@@ -96,8 +432,9 @@
     .vc-mini-card { background: #252930; border: 1px solid #383e4a; border-radius: 8px; padding: 6px 8px; }
 
     .edit-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .chord-strip-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chord-strip-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .chord-insert-btn { background: #2a2f37; border-color: #4b5260; padding: 5px 8px; font-weight: 700; color: #f3f4f6; }
+    .chord-insert-btn.armed { background: #16a34a; border-color: #86efac; color: #ffffff; }
     .audio-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #e5e7eb; }
 
     .drum-seq-head {
@@ -106,12 +443,13 @@
     }
     .drum-seq-scroll { overflow-x: auto; }
     .drum-seq-row {
-      display: grid; grid-template-columns: 96px repeat(16, 28px); gap: 2px;
+      display: grid; grid-template-columns: 108px repeat(16, 28px); gap: 2px;
       align-items: center; margin-bottom: 4px; width: max-content;
     }
     .drum-inst-label {
       font-size: 10px; font-weight: 800; padding: 4px 6px; border-radius: 6px;
       background: #272b33; border: 1px solid #3d4350; color: #e5e7eb;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .d-step-btn {
       width: 28px; height: 28px; padding: 0; border-radius: 5px; font-size: 9px;
@@ -120,6 +458,9 @@
     .d-step-btn.on.kick { background: #16a34a; border-color: #86efac; color: #fff; font-weight: 800; }
     .d-step-btn.on.snare { background: #0284c7; border-color: #7dd3fc; color: #fff; font-weight: 800; }
     .d-step-btn.on.hat { background: #eab308; border-color: #fef08a; color: #111; font-weight: 800; }
+    .d-step-btn.on.tom { background: #9333ea; border-color: #d8b4fe; color: #fff; font-weight: 800; }
+    .d-step-btn.on.crash { background: #ea580c; border-color: #fdba74; color: #fff; font-weight: 800; }
+    .d-step-btn.on.clap { background: #0d9488; border-color: #5eead4; color: #fff; font-weight: 800; }
     .d-step-btn.cur { outline: 2px solid #ffffff; z-index: 2; }
 
     .timeline-box {
@@ -127,22 +468,23 @@
       padding: 6px; overflow-x: auto; touch-action: pan-y;
     }
     .ruler {
-      display: grid; grid-template-columns: 204px repeat(16, 28px); gap: 0;
+      display: grid; grid-template-columns: var(--hdr-w) repeat(16, var(--step-w)); gap: 0;
       font-size: 10px; color: #9ca3af; margin-bottom: 4px; width: max-content;
       background: #202329; border-radius: 6px; padding: 3px 0;
     }
     .t-lane {
-      display: grid; grid-template-columns: 204px repeat(16, 28px); gap: 0;
+      display: grid; grid-template-columns: var(--hdr-w) repeat(16, var(--step-w)); gap: 0;
       align-items: center; margin-bottom: 4px; width: max-content; touch-action: none;
     }
     .lane-hdr {
-      min-height: 40px; border-radius: 7px;
+      min-height: var(--lane-h); border-radius: 7px;
       background: linear-gradient(180deg, #2d3139, #22252b);
       border: 1px solid #3e434e;
       display: flex; align-items: center; gap: 5px; padding: 4px 6px;
       font-size: 10px; font-weight: 700; margin-right: 4px; cursor: pointer;
     }
     .lane-hdr.selected { outline: 2px solid #4ade80; background: #26332b; }
+    .lane-hdr.muted-lane { opacity: 0.55; }
 
     .icon-chk-wrap {
       display: inline-flex; align-items: center; gap: 2px;
@@ -161,16 +503,37 @@
       font-size: 14px; flex-shrink: 0;
     }
     .lane-meta-col { display: flex; flex-direction: column; flex: 1; min-width: 0; gap: 2px; }
-    .lane-top-line { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .lane-title-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f3f4f6; }
+    .lane-top-line { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
+    .lane-title-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f3f4f6; max-width: 78px; }
+    .lane-ms-btns { display: inline-flex; gap: 2px; flex-shrink: 0; }
+    .mini-ms-btn {
+      padding: 1px 4px; font-size: 8px; border-radius: 4px; line-height: 1.2;
+      background: #181b20; border: 1px solid #3b414d; color: #cbd5e1; font-weight: 800;
+    }
     .lane-vol-line { display: flex; align-items: center; gap: 4px; font-size: 9px; color: #9ca3af; }
     .lane-vol-line input[type="range"] { height: 11px; margin: 0; flex: 1; accent-color: #22c55e; }
 
+    .lane-meter-row { display: flex; align-items: center; gap: 4px; }
+    .vu-track {
+      flex: 1; height: 5px; background: #101215; border-radius: 3px;
+      border: 1px solid #2e333d; overflow: hidden; position: relative;
+    }
+    .vu-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #22c55e 0%, #84cc16 55%, #eab308 80%, #ef4444 100%);
+      transition: width 0.06s linear;
+    }
+    .vu-db-txt {
+      font-size: 8px; color: #9ca3af; font-variant-numeric: tabular-nums;
+      min-width: 28px; text-align: right;
+    }
+
     .clip-cell {
-      width: 28px; height: 40px; padding: 0; border-radius: 0; font-size: 9px;
+      width: var(--step-w); height: var(--lane-h); padding: 0; border-radius: 0; font-size: 9px;
       background: #131518; border-top: 1px solid #262a31; border-bottom: 1px solid #262a31;
       border-left: 1px solid rgba(255,255,255,0.04); border-right: none;
       color: transparent; position: relative; touch-action: none;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .clip-cell:nth-child(4n+2) { border-left: 1px solid rgba(255,255,255,0.13); }
     .clip-cell.range-anchor { box-shadow: inset 0 0 0 2px #fde047 !important; z-index: 4; }
@@ -267,12 +630,11 @@
 
     @media (min-width: 768px) {
       .panel { max-width: 1180px; margin: 0 auto; padding: 12px; }
-      .ruler { grid-template-columns: 232px repeat(16, 44px); font-size: 11px; }
-      .t-lane { grid-template-columns: 232px repeat(16, 44px); }
-      .drum-seq-row { grid-template-columns: 114px repeat(16, 42px); }
+      :root { --hdr-w: 252px; }
+      .drum-seq-row { grid-template-columns: 124px repeat(16, 42px); }
       .d-step-btn { width: 42px; height: 32px; font-size: 10px; }
-      .lane-hdr { min-height: 46px; font-size: 11px; padding: 5px 8px; }
-      .clip-cell { width: 44px; height: 46px; font-size: 11px; }
+      .lane-hdr { font-size: 11px; padding: 5px 8px; }
+      .clip-cell { font-size: 11px; }
       .bottom-keys { height: 92px; gap: 5px; }
       .m-key { font-size: 12px; }
     }
@@ -280,8 +642,133 @@
 </head>
 <body>
 
+  <!-- ===== ปกแรกของหน้า (Baosakon mixer Cover) ===== -->
+  <section id="homeCover" class="home-cover" aria-label="หน้าปกแรก Baosakon mixer">
+    <div class="hc-wrap">
+      <div class="hc-top">
+        <div class="hc-brand">
+          <div class="hc-eq-bars" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <div class="hc-brand-title">Baosakon <em>mixer</em></div>
+            <div class="hc-brand-sub">สร้างเพลงได้ไม่จำกัด สร้างสรรค์ได้ทุกแนว</div>
+          </div>
+        </div>
+        <div class="hc-top-actions">
+          <button class="hc-pro-pill" onclick="enterStudioFromCover('plugins')">👑 ทดลองใช้ฟรี Pro &gt;</button>
+          <button class="hc-circle-btn" title="ตั้งค่า EQ/FX" onclick="enterStudioFromCover('tube')">⚙️</button>
+          <button class="hc-circle-btn" title="เข้าสู่ห้องมิกเซอร์" onclick="enterStudioFromCover('arrange')">👤</button>
+        </div>
+      </div>
+
+      <div class="hc-body">
+        <aside class="hc-sidebar">
+          <button class="hc-nav-item active" onclick="setCoverNav(this, 'arrange')">🏠 หน้าหลัก</button>
+          <button class="hc-nav-item" onclick="enterStudioFromCover('arrange')">🎵 สร้างเพลง</button>
+          <button class="hc-nav-item" onclick="enterStudioFromCover('arrange')">📁 เพลงของฉัน</button>
+          <button class="hc-nav-item" onclick="enterStudioFromCover('keys')">⭐ รายการโปรด</button>
+          <button class="hc-nav-item" onclick="enterStudioFromCover('plugins')">🕒 ประวัติการใช้งาน</button>
+          <button class="hc-nav-item" onclick="enterStudioFromCover('phat')">⊞ เพิ่มเติม &gt;</button>
+        </aside>
+
+        <div>
+          <div class="hc-hero">
+            <div class="hc-hero-copy">
+              <div class="hc-hero-logo">
+                <span class="b-part">Baosakon</span>
+                <span class="m-part">mixer</span>
+              </div>
+              <div class="hc-hero-desc">
+                แต่งเพลง • สร้างเสียง • ตัดต่อเสียง<br>
+                ครบจบในแอปเดียว
+              </div>
+              <button class="hc-start-btn" onclick="enterStudioFromCover('arrange')">▶ เริ่มสร้างเพลงเลย &gt;</button>
+            </div>
+            <div class="hc-hero-art" aria-hidden="true">
+              <span>🎙️</span>
+              <span>🎧</span>
+            </div>
+          </div>
+
+          <div class="hc-cards-grid">
+            <button class="hc-card c1" onclick="enterStudioFromCover('arrange')">
+              <div class="hc-card-top"><span>🥁</span></div>
+              <div>
+                <div class="hc-card-title">สร้างดนตรี</div>
+                <div class="hc-card-sub">แต่งเพลง สร้างจังหวะ</div>
+              </div>
+              <div class="hc-card-foot">
+                <span style="font-size:10px; color:#e9d5ff;">16-Step &amp; Pianolo</span>
+                <span class="hc-arrow-badge">&gt;</span>
+              </div>
+            </button>
+
+            <button class="hc-card c2" onclick="enterStudioFromCover('tube')">
+              <div class="hc-card-top"><span>🎚️</span></div>
+              <div>
+                <div class="hc-card-title">มิกซ์</div>
+                <div class="hc-card-sub">ปรับแต่งเสียงอย่างมืออาชีพ</div>
+              </div>
+              <div class="hc-card-foot">
+                <span style="font-size:10px; color:#bae6fd;">Tube EQ &amp; FX</span>
+                <span class="hc-arrow-badge">&gt;</span>
+              </div>
+            </button>
+
+            <button class="hc-card c3" onclick="enterStudioFromCover('arrange')">
+              <div class="hc-card-top"><span>🎤</span></div>
+              <div>
+                <div class="hc-card-title">อัด Cover</div>
+                <div class="hc-card-sub">ร้องและบันทึกเสียง</div>
+              </div>
+              <div class="hc-card-foot">
+                <span style="font-size:10px; color:#f5d0fe;">แคน • ร้อง • กลอง</span>
+                <span class="hc-arrow-badge">&gt;</span>
+              </div>
+            </button>
+
+            <button class="hc-card c4" onclick="newProjectFromCover()">
+              <div class="hc-card-top"><span>📄</span></div>
+              <div>
+                <div class="hc-card-title">สร้างโครงการใหม่</div>
+                <div class="hc-card-sub">เริ่มโปรเจกต์เพลงใหม่</div>
+              </div>
+              <div class="hc-card-foot">
+                <span style="font-size:10px; color:#99f6e4;">ล้างแทร็กเริ่มต้น</span>
+                <span class="hc-arrow-badge">&gt;</span>
+              </div>
+            </button>
+
+            <button class="hc-card c5" onclick="enterStudioFromCover('arrange')">
+              <div class="hc-card-top"><span>📂</span></div>
+              <div>
+                <div class="hc-card-title">เปิดโครงการเก่า</div>
+                <div class="hc-card-sub">เปิดและแก้ไขงานเดิม</div>
+              </div>
+              <div class="hc-card-foot">
+                <span style="font-size:10px; color:#fde68a;">เข้าสู่ไทม์ไลน์</span>
+                <span class="hc-arrow-badge">&gt;</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hc-bottom-bar">
+      <button class="hc-b-btn active" onclick="setCoverBottom(this, null)">🏠 หน้าหลัก</button>
+      <button class="hc-b-btn" onclick="enterStudioFromCover('arrange')">📈 ยอดนิยม</button>
+      <button class="hc-b-btn" onclick="enterStudioFromCover('keys')">🧭 สำรวจ</button>
+      <button class="hc-b-btn" onclick="enterStudioFromCover('drums')">🛍️ ร้านเสียง</button>
+      <button class="hc-b-btn" onclick="enterStudioFromCover('plugins')">👑 พรีเมียม</button>
+    </div>
+  </section>
+
+  <!-- ===== แถบควบคุมด้านบนของห้องมิกเซอร์ ===== -->
   <div class="logic-topbar">
     <div class="row">
+      <button class="home-btn" onclick="openHomeCover()">🏠 หน้าปก</button>
       <button class="play js-play-btn">▶ Play</button>
       <button class="js-stop-btn">■ Stop</button>
       <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
@@ -310,9 +797,10 @@
 
   <div id="tab-arrange" class="panel active">
     <div class="gb-banner">
-      <strong>BAO SAKON MIXER • ปรับ BPM ได้สด + เมโทรนอม + โหลด WAV + โทน Synth</strong>
+      <strong>BAO SAKON MIXER • ชุดกลองครบขึ้น + ปุ่มเพิ่มช่อง + Pianolo ในแทร็ก</strong>
       <div class="row">
         <button class="add-track-btn" onclick="addNewTrack()">+ เพิ่ม Track</button>
+        <button class="add-track-btn" onclick="addNewDrumRow()">+ เพิ่มช่องกลอง</button>
         <button onclick="setAllIconsVisible(true)">🖼️ ติ๊กโชว์รูปทั้งหมด</button>
         <button onclick="setAllIconsVisible(false)">ซ่อนรูปทั้งหมด</button>
         <button id="undoBtn" class="undo-btn" onclick="undoLastChange()" disabled>↩ ย้อนกลับ</button>
@@ -341,7 +829,7 @@
             </select>
             <button onclick="clearWav(0)">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="85" oninput="wavSlots[0].vol = this.value / 100; updateWavLoopGain(0);" />
+          <input type="range" min="0" max="120" value="85" oninput="setTrackVolume(9, this.value / 100);" />
         </div>
 
         <div class="wav-card">
@@ -361,7 +849,7 @@
             </select>
             <button onclick="clearWav(1)">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="85" oninput="wavSlots[1].vol = this.value / 100; updateWavLoopGain(1);" />
+          <input type="range" min="0" max="120" value="85" oninput="setTrackVolume(10, this.value / 100);" />
         </div>
       </div>
     </div>
@@ -370,6 +858,7 @@
       <div class="drum-seq-head">
         <strong>🥁 เขียนจังหวะกลองตามสเต็ป (16 Step)</strong>
         <div class="row">
+          <button class="add-track-btn" onclick="addNewDrumRow()">+ เพิ่มช่องกลอง</button>
           <button onclick="loadDrumPattern('basic')">จังหวะพื้นฐาน</button>
           <button onclick="loadDrumPattern('molam')">จังหวะ 3 ช่า/ลำ</button>
           <button onclick="loadDrumPattern('clear')">ล้างกลอง</button>
@@ -402,29 +891,29 @@
         <div class="mix-card">
           <div><strong>Mix แคน</strong></div>
           <div class="row" style="margin:4px 0;">
-            <button id="m-khaen" onclick="toggleRecMute('khaen')">M</button>
-            <button id="s-khaen" onclick="toggleRecSolo('khaen')">S</button>
+            <button id="m-khaen" onclick="toggleLaneMute(5)">M</button>
+            <button id="s-khaen" onclick="toggleLaneSolo(5)">S</button>
             <button onclick="clearRec('khaen')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="95" oninput="setTrackVolumeByRec('khaen', this.value / 100);" />
+          <input type="range" min="0" max="120" value="95" oninput="setTrackVolume(5, this.value / 100);" />
         </div>
         <div class="mix-card">
           <div><strong>Mix เสียงร้อง</strong></div>
           <div class="row" style="margin:4px 0;">
-            <button id="m-vocal" onclick="toggleRecMute('vocal')">M</button>
-            <button id="s-vocal" onclick="toggleRecSolo('vocal')">S</button>
+            <button id="m-vocal" onclick="toggleLaneMute(6)">M</button>
+            <button id="s-vocal" onclick="toggleLaneSolo(6)">S</button>
             <button onclick="clearRec('vocal')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="100" oninput="setTrackVolumeByRec('vocal', this.value / 100);" />
+          <input type="range" min="0" max="120" value="100" oninput="setTrackVolume(6, this.value / 100);" />
         </div>
         <div class="mix-card">
           <div><strong>Mix กลอง</strong></div>
           <div class="row" style="margin:4px 0;">
-            <button id="m-drums" onclick="toggleRecMute('drums')">M</button>
-            <button id="s-drums" onclick="toggleRecSolo('drums')">S</button>
+            <button id="m-drums" onclick="toggleLaneMute(7)">M</button>
+            <button id="s-drums" onclick="toggleLaneSolo(7)">S</button>
             <button onclick="clearRec('drums')">ลบ</button>
           </div>
-          <input type="range" min="0" max="120" value="95" oninput="setTrackVolumeByRec('drums', this.value / 100);" />
+          <input type="range" min="0" max="120" value="95" oninput="setTrackVolume(7, this.value / 100);" />
         </div>
       </div>
     </div>
@@ -434,7 +923,8 @@
         <button id="paintModeBtn" class="mode-on" onclick="setDragMode('paint')">✏️ วางแถว</button>
         <button id="eraseModeBtn" onclick="setDragMode('erase')">🧽 ลบแถว</button>
         <button id="rangeModeBtn" onclick="setDragMode('range')">📍 แตะต้น-ปลาย</button>
-        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector(); syncIconSelector();"></select>
+        <select id="editTrackSelect" onchange="selectedLaneIdx = Number(this.value); rangeStart = null; renderLanes(); syncToneSelector(); syncIconSelector(); updatePianoloTargetLabel();"></select>
+        <button id="pianoloToggleBtn" class="pianolo-toggle" onclick="togglePianoloDrawer()">🎹 เปิด Pianolo</button>
         <select id="laneToneSelect" onchange="changeSelectedLaneTone(this.value)">
           <option value="synthPad">โทน: Synth Pad (อุ่นกว้าง)</option>
           <option value="synthOrgan">โทน: Synth Organ (ดรอว์บาร์ใส)</option>
@@ -457,12 +947,41 @@
         <button onclick="shiftLane(-1)">◀ เลื่อน</button>
         <button onclick="shiftLane(1)">เลื่อน ▶</button>
       </div>
-      <div id="editStatus" style="color:#4ade80;">ติ๊กช่อง "รูป" หน้าแทร็กเพื่อเปิดแสดงไอคอนเมื่อกำหนดเสียงของแทร็กนั้น</div>
+      <div id="editStatus" style="color:#4ade80;">เลือก Track แล้วกด "🎹 เปิด Pianolo" เพื่อเขียนโน้ตด้านในได้ทันที</div>
+    </div>
+
+    <div id="pianoloDrawer" class="pianolo-drawer">
+      <div class="pianolo-head">
+        <div>
+          <strong style="color:#e9d5ff;">🎹 Pianolo (เครื่องมือเขียนโน้ตใน Track)</strong>
+          <span id="pianoloTargetLabel" style="color:#4ade80; font-weight:700; margin-left:6px;">กำลังเขียนลง: SONGSTA 1</span>
+        </div>
+        <div class="row">
+          <span style="color:#cbd5e1;">ช่องสเต็ป:</span>
+          <select id="pianoloStepSelect">
+            <option value="auto">ตาม Step ปัจจุบัน</option>
+            <option value="0">Step 1</option><option value="1">Step 2</option><option value="2">Step 3</option><option value="3">Step 4</option>
+            <option value="4">Step 5</option><option value="5">Step 6</option><option value="6">Step 7</option><option value="7">Step 8</option>
+            <option value="8">Step 9</option><option value="9">Step 10</option><option value="10">Step 11</option><option value="11">Step 12</option>
+            <option value="12">Step 13</option><option value="13">Step 14</option><option value="14">Step 15</option><option value="15">Step 16</option>
+          </select>
+          <button class="add-track-btn" onclick="writeSelectedNoteToTrackStep()">+ เขียนลงสเต็ป</button>
+          <button onclick="clearSelectedTrackStep()">ลบสเต็ปนี้</button>
+          <button onclick="togglePianoloDrawer(false)">ปิด</button>
+        </div>
+      </div>
+      <div class="pianolo-keys" id="pianoloKeys"></div>
     </div>
 
     <div class="chord-strip-bar">
-      <strong>วางคอร์ด:</strong>
-      <span id="quickChords"></span>
+      <div class="row">
+        <strong>วางคอร์ด:</strong>
+        <span id="quickChords"></span>
+      </div>
+      <div class="row">
+        <button id="chordCellModeBtn" class="mode-on" onclick="setChordPlaceMode('cell')">วางทีละช่อง</button>
+        <button id="chordFullModeBtn" onclick="setChordPlaceMode('full')">วางยาวทั้งแทร็ก</button>
+      </div>
     </div>
 
     <div class="audio-bar">
@@ -504,7 +1023,13 @@
         <button class="metro-btn js-metro-btn" onclick="toggleMetronome()">⏱ เมโทรนอม</button>
         <strong style="color:#e5e7eb;">โซนแทร็ก (BAO SAKON Timeline)</strong>
       </div>
-      <span id="miniStepLcd" style="color:#4ade80; font-weight:700;">80.0 BPM • Step 1/16</span>
+      <div class="row">
+        <span style="color:#cbd5e1;">ซูมจอ:</span>
+        <button id="zoomBtn-0" class="zoom-btn" onclick="setZoomLevel(0)">0.85x</button>
+        <button id="zoomBtn-1" class="zoom-btn active" onclick="setZoomLevel(1)">1.0x</button>
+        <button id="zoomBtn-2" class="zoom-btn" onclick="setZoomLevel(2)">1.45x</button>
+        <span id="miniStepLcd" style="color:#4ade80; font-weight:700;">80.0 BPM • Step 1/16</span>
+      </div>
     </div>
 
     <div class="timeline-box">
@@ -710,6 +1235,46 @@
   </div>
 
   <script>
+    function activateStudioTab(tabName) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.remove("active");
+        const oc = t.getAttribute("onclick") || "";
+        if (oc.includes(`'${tabName}'`)) t.classList.add("active");
+      });
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.add("active");
+    }
+
+    window.openHomeCover = () => {
+      const cover = document.getElementById("homeCover");
+      if (cover) cover.classList.remove("hidden");
+    };
+
+    window.enterStudioFromCover = (tabName = "arrange") => {
+      const cover = document.getElementById("homeCover");
+      if (cover) cover.classList.add("hidden");
+      activateStudioTab(tabName);
+    };
+
+    window.newProjectFromCover = () => {
+      loadBeatPreset("clear");
+      enterStudioFromCover("arrange");
+      setEditMsg("สร้างโครงการใหม่เรียบร้อย พร้อมวางโน้ตหรือจังหวะ");
+    };
+
+    window.setCoverNav = (btn, tabName) => {
+      document.querySelectorAll(".hc-nav-item").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tabName) enterStudioFromCover(tabName);
+    };
+
+    window.setCoverBottom = (btn, tabName) => {
+      document.querySelectorAll(".hc-b-btn").forEach(el => el.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      if (tabName) enterStudioFromCover(tabName);
+    };
+
     let audioCtx = null;
     let masterBus = null;
     let fxDelayNode = null;
@@ -728,6 +1293,11 @@
     let bpm = 80;
     let repeatMult = 1;
     let metronomeEnabled = false;
+    let zoomLevel = 1;
+    let chordPlaceMode = "cell";
+    let activeChord = { name: "C", freqs: [261.63, 329.63, 392.00] };
+    let pianoloOpen = false;
+    let lastPianoloNote = { n: "C4", f: 261.63 };
 
     let importedBuffer = null;
     let continuousSource = null;
@@ -758,17 +1328,16 @@
     let recChunks = [];
     let activeRecSlot = null;
     const recordedBuffers = { khaen: null, vocal: null, drums: null };
-    const recMix = {
-      khaen: { vol: 0.95, mute: false, solo: false },
-      vocal: { vol: 1.00, mute: false, solo: false },
-      drums: { vol: 0.95, mute: false, solo: false },
-    };
 
-    const drumSeq = {
-      kick:  [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0],
-      snare: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0],
-      hat:   [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0],
-    };
+    const drumRows = [
+      { key: "kick",  label: "Kick กลองใหญ่", styleCls: "kick",  drumType: "kick",    steps: [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0] },
+      { key: "snare", label: "Snare สแนร์",   styleCls: "snare", drumType: "snare",   steps: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0] },
+      { key: "hat",   label: "Hi-Hat ไฮแฮต", styleCls: "hat",   drumType: "hat",     steps: [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0] },
+      { key: "tom",   label: "Tom ทอม",      styleCls: "tom",   drumType: "tom",     steps: [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,1,1] },
+      { key: "crash", label: "Crash แครช",    styleCls: "crash", drumType: "hatOpen", steps: [1,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0] },
+      { key: "clap",  label: "Clap ปรบมือ",   styleCls: "clap",  drumType: "snare",   steps: [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0] },
+    ];
+    let customDrumCounter = 1;
 
     let vel = 0.9;
     let bpFreq = 900;
@@ -800,18 +1369,259 @@
     ];
 
     const laneData = [
-      { icon: "🎹", showIcon: false, name: "SONGSTA 1", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, ampScale: 0.055, tone: "synthPad" },
-      { icon: "🎹", showIcon: false, name: "SONGSTA 2", cls: "c-gb-emerald", label: "Synth Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88], vol: 0.70, ampScale: 0.045, tone: "synthOrgan" },
-      { icon: "🎸", showIcon: false, name: "SONGSTA 3", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25], vol: 0.70, ampScale: 0.045, tone: "synthPad" },
-      { icon: "🎺", showIcon: false, name: "LEAD",      cls: "c-gb-emerald", label: "Synth Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33], vol: 0.75, ampScale: 0.050, tone: "synthBrass" },
-      { icon: "🎸", showIcon: false, name: "CHORDS",    cls: "c-gb-green",   label: "Chord C",     clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.80, ampScale: 0.060, tone: "synthPad" },
-      { icon: "🪈", showIcon: false, name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95 },
-      { icon: "🎤", showIcon: false, name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00 },
-      { icon: "🥁", showIcon: false, name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95 },
-      { icon: "🎼", showIcon: false, name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85 },
-      { icon: "📦", showIcon: false, name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85 },
-      { icon: "📦", showIcon: false, name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85 },
+      { icon: "🎹", showIcon: false, name: "SONGSTA 1", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [261.63, 329.63, 392.00], vol: 0.75, mute: false, solo: false, level: 0, ampScale: 0.055, tone: "synthPad" },
+      { icon: "🎹", showIcon: false, name: "SONGSTA 2", cls: "c-gb-emerald", label: "Synth Organ", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [392.00, 493.88],         vol: 0.70, mute: false, solo: false, level: 0, ampScale: 0.045, tone: "synthOrgan" },
+      { icon: "🎸", showIcon: false, name: "SONGSTA 3", cls: "c-gb-green",   label: "Synth Pad",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [523.25],                 vol: 0.70, mute: false, solo: false, level: 0, ampScale: 0.045, tone: "synthPad" },
+      { icon: "🎺", showIcon: false, name: "LEAD",      cls: "c-gb-emerald", label: "Synth Brass", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [587.33],                 vol: 0.75, mute: false, solo: false, level: 0, ampScale: 0.050, tone: "synthBrass" },
+      { icon: "🎸", showIcon: false, name: "CHORDS",    cls: "c-gb-green",   label: "Chord",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], stepChords: Array(16).fill(null), freqs: [261.63, 329.63, 392.00], vol: 0.80, mute: false, solo: false, level: 0, ampScale: 0.060, tone: "synthPad" },
+      { icon: "🪈", showIcon: false, name: "REC แคน",   cls: "c-gb-amber",   label: "Khaen Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "khaen", vol: 0.95, mute: false, solo: false, level: 0 },
+      { icon: "🎤", showIcon: false, name: "REC ร้อง",   cls: "c-gb-orange",  label: "Vocal Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "vocal", vol: 1.00, mute: false, solo: false, level: 0 },
+      { icon: "🥁", showIcon: false, name: "REC กลอง",   cls: "c-gb-green",   label: "Drums Rec",   clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], recKey: "drums", vol: 0.95, mute: false, solo: false, level: 0 },
+      { icon: "🎼", showIcon: false, name: "MP3/WAV",   cls: "c-gb-blue",    label: "Audio Track", clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], freqs: [], vol: 0.85, mute: false, solo: false, level: 0 },
+      { icon: "📦", showIcon: false, name: "WAV 1",     cls: "c-gb-amber",   label: "WAV 1",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 0, vol: 0.85, mute: false, solo: false, level: 0 },
+      { icon: "📦", showIcon: false, name: "WAV 2",     cls: "c-gb-blue",    label: "WAV 2",       clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0], wavIdx: 1, vol: 0.85, mute: false, solo: false, level: 0 },
     ];
+
+    function getTargetStepIndex() {
+      const sel = document.getElementById("pianoloStepSelect");
+      if (!sel || sel.value === "auto") return step % 16;
+      return Math.max(0, Math.min(15, Number(sel.value)));
+    }
+
+    function updatePianoloTargetLabel() {
+      const ln = laneData[selectedLaneIdx];
+      const lbl = document.getElementById("pianoloTargetLabel");
+      if (lbl && ln) {
+        lbl.textContent = `กำลังเขียนลง Track: ${ln.name} (${lastPianoloNote.n})`;
+      }
+    }
+
+    window.togglePianoloDrawer = (forceState) => {
+      pianoloOpen = typeof forceState === "boolean" ? forceState : !pianoloOpen;
+      const drawer = document.getElementById("pianoloDrawer");
+      const btn = document.getElementById("pianoloToggleBtn");
+      if (drawer) drawer.classList.toggle("open", pianoloOpen);
+      if (btn) {
+        btn.classList.toggle("active", pianoloOpen);
+        btn.textContent = pianoloOpen ? "🎹 ปิด Pianolo" : "🎹 เปิด Pianolo";
+      }
+      updatePianoloTargetLabel();
+    };
+
+    window.writeSelectedNoteToTrackStep = () => {
+      const ln = laneData[selectedLaneIdx];
+      if (!ln) return;
+      saveUndoSnapshot();
+      const sIdx = getTargetStepIndex();
+      ln.clip[sIdx] = 1;
+      if (ln.tone) {
+        ln.freqs = [lastPianoloNote.f];
+        ln.label = lastPianoloNote.n;
+      }
+      if (canPlayLane(selectedLaneIdx)) {
+        playSynthVoice([lastPianoloNote.f], 0.32, (ln.ampScale || 0.05) * ln.vol, ln.tone || "synthPad");
+        triggerLaneMeter(selectedLaneIdx, Math.min(1, ln.vol * 0.9));
+      }
+      renderLanes();
+      setEditMsg(`เขียนโน้ต ${lastPianoloNote.n} ลง ${ln.name} ช่อง Step ${sIdx + 1} แล้ว`);
+    };
+
+    window.clearSelectedTrackStep = () => {
+      const ln = laneData[selectedLaneIdx];
+      if (!ln) return;
+      saveUndoSnapshot();
+      const sIdx = getTargetStepIndex();
+      ln.clip[sIdx] = 0;
+      renderLanes();
+      setEditMsg(`ลบสเต็ป ${sIdx + 1} ของ ${ln.name} แล้ว`);
+    };
+
+    const pianoloNotes = [
+      { n: "C4", f: 261.63 }, { n: "D4", f: 293.66 }, { n: "E4", f: 329.63 }, { n: "F4", f: 349.23 },
+      { n: "G4", f: 392.00 }, { n: "A4", f: 440.00 }, { n: "B4", f: 493.88 }, { n: "C5", f: 523.25 },
+    ];
+    const pianoloKeysEl = document.getElementById("pianoloKeys");
+    pianoloNotes.forEach(k => {
+      const el = document.createElement("div");
+      el.className = "pianolo-key";
+      el.textContent = k.n;
+      el.onpointerdown = () => {
+        el.classList.add("hit");
+        lastPianoloNote = { ...k };
+        const ln = laneData[selectedLaneIdx];
+        const toneMode = (ln && ln.tone) ? ln.tone : "synthPad";
+        if (ln && ln.tone) {
+          ln.freqs = [k.f];
+          ln.label = k.n;
+        }
+        playSynthVoice([k.f], 0.38, 0.12 * vel, toneMode);
+        triggerLaneMeter(selectedLaneIdx, Math.min(1, vel * 0.9));
+        updatePianoloTargetLabel();
+        setTimeout(() => el.classList.remove("hit"), 130);
+      };
+      pianoloKeysEl.appendChild(el);
+    });
+
+    function canPlayLane(idx) {
+      const ln = laneData[idx];
+      if (!ln || ln.mute) return false;
+      const anySolo = laneData.some(item => item.solo);
+      return anySolo ? Boolean(ln.solo) : true;
+    }
+
+    function formatLevelDb(lvl01) {
+      if (lvl01 <= 0.01) return "-∞ dB";
+      const db = Math.max(-48, Math.round(20 * Math.log10(lvl01)));
+      return `${db > 0 ? "+" : ""}${db}dB`;
+    }
+
+    function triggerLaneMeter(laneIdx, amount01) {
+      const ln = laneData[laneIdx];
+      if (!ln) return;
+      if (!canPlayLane(laneIdx)) {
+        ln.level = 0;
+        return;
+      }
+      const clamped = Math.max(0, Math.min(1, Number(amount01) || 0));
+      ln.level = Math.max(ln.level || 0, clamped);
+    }
+
+    function updateMeterDom(idx) {
+      const ln = laneData[idx];
+      if (!ln) return;
+      const fillEl = document.getElementById(`vuFill-${idx}`);
+      const dbEl = document.getElementById(`vuDb-${idx}`);
+      const pct = Math.round((ln.level || 0) * 100);
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (dbEl) dbEl.textContent = pct > 1 ? formatLevelDb(ln.level) : "-∞";
+    }
+
+    function startMeterDecayLoop() {
+      setInterval(() => {
+        const isPlaying = Boolean(timer);
+        laneData.forEach((ln, idx) => {
+          if (isPlaying && canPlayLane(idx)) {
+            if (idx === 8 && importedBuffer && continuousSource) {
+              const pulse = 0.65 + Math.sin(performance.now() * 0.014) * 0.18;
+              ln.level = Math.max(ln.level * 0.78, Math.min(1, audioTrackVol * pulse));
+            } else if (ln.wavIdx !== undefined && wavSlots[ln.wavIdx].buffer && wavSlots[ln.wavIdx].mode === "loop") {
+              const pulse = 0.62 + Math.cos(performance.now() * 0.016 + ln.wavIdx) * 0.18;
+              ln.level = Math.max(ln.level * 0.78, Math.min(1, ln.vol * pulse));
+            } else {
+              ln.level = (ln.level || 0) * 0.76;
+            }
+          } else {
+            ln.level = (ln.level || 0) * 0.72;
+          }
+          if (ln.level < 0.01) ln.level = 0;
+          updateMeterDom(idx);
+        });
+      }, 65);
+    }
+
+    function syncRecMixButtons() {
+      const map = [
+        { slot: "khaen", idx: 5 },
+        { slot: "vocal", idx: 6 },
+        { slot: "drums", idx: 7 },
+      ];
+      map.forEach(({ slot, idx }) => {
+        const ln = laneData[idx];
+        const mBtn = document.getElementById(`m-${slot}`);
+        const sBtn = document.getElementById(`s-${slot}`);
+        if (mBtn && ln) mBtn.classList.toggle("m-active", Boolean(ln.mute));
+        if (sBtn && ln) sBtn.classList.toggle("s-active", Boolean(ln.solo));
+      });
+    }
+
+    function applyLiveMuteSoloAudio() {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (continuousGain) {
+        const active = canPlayLane(8);
+        continuousGain.gain.setTargetAtTime(active ? Math.max(0.0001, audioTrackVol * 0.85) : 0.0001, now, 0.02);
+      }
+      [0, 1].forEach(wIdx => {
+        const laneIdx = wIdx === 0 ? 9 : 10;
+        const slot = wavSlots[wIdx];
+        if (slot && slot.loopGain) {
+          const active = canPlayLane(laneIdx);
+          slot.loopGain.gain.setTargetAtTime(active ? Math.max(0.0001, laneData[laneIdx].vol) : 0.0001, now, 0.02);
+        }
+      });
+    }
+
+    window.toggleLaneMute = (idx) => {
+      const ln = laneData[idx];
+      if (!ln) return;
+      ln.mute = !ln.mute;
+      if (ln.mute) ln.level = 0;
+      syncRecMixButtons();
+      applyLiveMuteSoloAudio();
+      renderLanes();
+    };
+
+    window.toggleLaneSolo = (idx) => {
+      const ln = laneData[idx];
+      if (!ln) return;
+      ln.solo = !ln.solo;
+      syncRecMixButtons();
+      applyLiveMuteSoloAudio();
+      renderLanes();
+    };
+
+    const zoomPresets = [
+      { stepW: 24, laneH: 42, hdrW: 210, label: "0.85x" },
+      { stepW: 28, laneH: 46, hdrW: 224, label: "1.0x" },
+      { stepW: 41, laneH: 52, hdrW: 240, label: "1.45x" },
+    ];
+
+    window.setZoomLevel = (lvl) => {
+      zoomLevel = Math.max(0, Math.min(2, Number(lvl)));
+      const p = zoomPresets[zoomLevel];
+      const isDesk = window.innerWidth >= 768;
+      const stepPx = isDesk ? Math.round(p.stepW * 1.35) : p.stepW;
+      const hdrPx = isDesk ? Math.round(p.hdrW * 1.12) : p.hdrW;
+      document.documentElement.style.setProperty("--step-w", `${stepPx}px`);
+      document.documentElement.style.setProperty("--lane-h", `${p.laneH}px`);
+      document.documentElement.style.setProperty("--hdr-w", `${hdrPx}px`);
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById(`zoomBtn-${i}`);
+        if (btn) btn.classList.toggle("active", i === zoomLevel);
+      });
+      setEditMsg(`ซูมไทม์ไลน์ระดับ ${p.label}`);
+    };
+
+    window.addEventListener("resize", () => setZoomLevel(zoomLevel));
+
+    window.setChordPlaceMode = (mode) => {
+      chordPlaceMode = mode;
+      document.getElementById("chordCellModeBtn").classList.toggle("mode-on", mode === "cell");
+      document.getElementById("chordFullModeBtn").classList.toggle("mode-on", mode === "full");
+      if (mode === "cell") {
+        setEditMsg(`โหมดวางคอร์ดทีละช่อง: เลือกคอร์ดแล้วจิ้มช่องบนแทร็ก CHORDS ได้เลย`);
+      } else {
+        setEditMsg(`โหมดวางคอร์ดยาวทั้งแทร็ก: กดคอร์ดเพื่อปูยาว 16 ช่อง`);
+      }
+    };
+
+    function placeChordAtStep(chordObj, sIdx) {
+      saveUndoSnapshot();
+      const chordLane = laneData[4];
+      if (!chordLane.stepChords) chordLane.stepChords = Array(16).fill(null);
+      chordLane.clip[sIdx] = 1;
+      chordLane.stepChords[sIdx] = { name: chordObj.name, freqs: [...chordObj.freqs] };
+      chordLane.label = chordObj.name;
+      chordLane.freqs = [...chordObj.freqs];
+      chordLane.icon = "🎸";
+      if (canPlayLane(4)) {
+        playSynthVoice(chordObj.freqs, 0.35, 0.11 * vel * chordLane.vol, chordLane.tone || "synthPad");
+        triggerLaneMeter(4, Math.min(1, chordLane.vol * vel));
+      }
+      renderLanes();
+      syncIconSelector();
+      setEditMsg(`วางคอร์ด ${chordObj.name} ลงช่อง ${sIdx + 1} แล้ว`);
+    }
 
     function syncIconSelector() {
       const iconSel = document.getElementById("laneIconSelect");
@@ -926,14 +1736,16 @@
         btnEl.classList.add("hit");
         setTimeout(() => btnEl.classList.remove("hit"), 130);
       }
+      const laneIdx = idx === 0 ? 9 : 10;
       const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = slot.buffer;
-      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      gain.gain.setValueAtTime(Math.max(0.0001, laneData[laneIdx].vol), now);
       src.connect(gain);
       gain.connect(masterBus || audioCtx.destination);
       src.start(now);
+      triggerLaneMeter(laneIdx, Math.min(1, laneData[laneIdx].vol));
       setEditMsg(`เล่นสด WAV ${idx + 1}: ${slot.name || "ไฟล์เสียง"}`);
     };
 
@@ -974,8 +1786,10 @@
 
     window.updateWavLoopGain = (idx) => {
       const slot = wavSlots[idx];
+      const laneIdx = idx === 0 ? 9 : 10;
       if (slot && slot.loopGain && audioCtx) {
-        slot.loopGain.gain.setTargetAtTime(Math.max(0.0001, slot.vol), audioCtx.currentTime, 0.02);
+        const active = canPlayLane(laneIdx);
+        slot.loopGain.gain.setTargetAtTime(active ? Math.max(0.0001, laneData[laneIdx].vol) : 0.0001, audioCtx.currentTime, 0.02);
       }
     };
 
@@ -991,6 +1805,7 @@
     function startWavLoop(idx) {
       stopWavLoop(idx);
       const slot = wavSlots[idx];
+      const laneIdx = idx === 0 ? 9 : 10;
       if (!slot || !slot.buffer || slot.mode !== "loop") return;
       ensureAudio();
       const now = audioCtx.currentTime;
@@ -998,7 +1813,8 @@
       const gain = audioCtx.createGain();
       src.buffer = slot.buffer;
       src.loop = true;
-      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      const active = canPlayLane(laneIdx);
+      gain.gain.setValueAtTime(active ? Math.max(0.0001, laneData[laneIdx].vol) : 0.0001, now);
       src.connect(gain);
       gain.connect(masterBus || audioCtx.destination);
       src.start(now);
@@ -1017,17 +1833,20 @@
 
     function triggerWavStep(idx, durSec = 0.45) {
       const slot = wavSlots[idx];
-      if (!slot || !slot.buffer || slot.mode !== "step") return;
+      const laneIdx = idx === 0 ? 9 : 10;
+      if (!slot || !slot.buffer || slot.mode !== "step" || !canPlayLane(laneIdx)) return;
       ensureAudio();
       const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = slot.buffer;
-      gain.gain.setValueAtTime(Math.max(0.0001, slot.vol), now);
+      const volNow = laneData[laneIdx].vol;
+      gain.gain.setValueAtTime(Math.max(0.0001, volNow), now);
       src.connect(gain);
       gain.connect(masterBus || audioCtx.destination);
       const offset = ((step % 16) / 16) * slot.buffer.duration;
       src.start(now, offset, Math.min(durSec, Math.max(0.15, slot.buffer.duration - offset)));
+      triggerLaneMeter(laneIdx, Math.min(1, volNow));
     }
 
     function syncToneSelector() {
@@ -1059,7 +1878,7 @@
       }
       renderLanes();
       syncIconSelector();
-      setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว (ติ๊กช่อง "รูป" เพื่อดูไอคอน ${ln.icon})`);
+      setEditMsg(`เปลี่ยน ${ln.name} เป็นโทน ${ln.label} แล้ว`);
     };
 
     function playSynthVoice(freqs, dur, amp, toneMode) {
@@ -1230,6 +2049,7 @@
       sel.value = selectedLaneIdx;
       syncToneSelector();
       syncIconSelector();
+      updatePianoloTargetLabel();
     }
 
     window.addNewTrack = () => {
@@ -1246,6 +2066,9 @@
         clip: [0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0],
         freqs: freqSet,
         vol: 0.75,
+        mute: false,
+        solo: false,
+        level: 0,
         ampScale: 0.050,
         tone: "synthPad",
         isExtra: true,
@@ -1254,19 +2077,39 @@
       selectedLaneIdx = laneData.length - 1;
       syncTrackSelectOptions();
       renderLanes();
-      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" แล้ว (ติ๊กช่อง "รูป" เมื่อต้องการโชว์ไอคอน)`);
+      setEditMsg(`เพิ่มแทร็กใหม่ "${newTrack.name}" แล้ว`);
+    };
+
+    window.addNewDrumRow = () => {
+      saveUndoSnapshot();
+      const num = customDrumCounter++;
+      const presets = [
+        { label: `Perc +${num}`, styleCls: "hat", drumType: "cow" },
+        { label: `Tom Lo +${num}`, styleCls: "tom", drumType: "tom" },
+        { label: `Clap +${num}`, styleCls: "clap", drumType: "snare" },
+      ];
+      const p = presets[(num - 1) % presets.length];
+      drumRows.push({
+        key: `custom-${num}`,
+        label: p.label,
+        styleCls: p.styleCls,
+        drumType: p.drumType,
+        steps: Array(16).fill(0),
+      });
+      renderDrumSequencer();
+      setEditMsg(`เพิ่มช่องกลอง "${p.label}" ในตาราง 16 Step แล้ว`);
     };
 
     window.setTrackVolume = (laneIdx, val01) => {
       const ln = laneData[laneIdx];
       if (!ln) return;
       ln.vol = Math.max(0, Math.min(1.2, Number(val01)));
+      const inpEl = document.getElementById(`laneVolInp-${laneIdx}`);
       const pctEl = document.getElementById(`laneVolPct-${laneIdx}`);
+      if (inpEl) inpEl.value = Math.round(ln.vol * 100);
       if (pctEl) pctEl.textContent = `${Math.round(ln.vol * 100)}%`;
 
-      if (ln.recKey) {
-        recMix[ln.recKey].vol = ln.vol;
-      } else if (ln.wavIdx !== undefined) {
+      if (ln.wavIdx !== undefined) {
         wavSlots[ln.wavIdx].vol = ln.vol;
         updateWavLoopGain(ln.wavIdx);
       } else if (laneIdx === 8) {
@@ -1274,35 +2117,17 @@
         const sl = document.getElementById("audioVolSlider");
         if (sl) sl.value = Math.min(100, Math.round(ln.vol * 100));
         if (continuousGain && audioCtx) {
-          continuousGain.gain.setTargetAtTime(Math.max(0.0001, audioTrackVol * 0.85), audioCtx.currentTime, 0.02);
+          const active = canPlayLane(8);
+          continuousGain.gain.setTargetAtTime(active ? Math.max(0.0001, audioTrackVol * 0.85) : 0.0001, audioCtx.currentTime, 0.02);
         }
-      }
-    };
-
-    window.setTrackVolumeByRec = (slot, val) => {
-      const v = Number(val);
-      recMix[slot].vol = v;
-      const mapIdx = { khaen: 5, vocal: 6, drums: 7 };
-      const idx = mapIdx[slot];
-      if (idx !== undefined) {
-        laneData[idx].vol = v;
-        const inp = document.getElementById(`laneVolInp-${idx}`);
-        const pct = document.getElementById(`laneVolPct-${idx}`);
-        if (inp) inp.value = Math.round(v * 100);
-        if (pct) pct.textContent = `${Math.round(v * 100)}%`;
       }
     };
 
     function renderDrumSequencer() {
       const box = document.getElementById("drumSequencer");
       if (!box) return;
-      const rows = [
-        { key: "kick",  label: "Kick กลองใหญ่" },
-        { key: "snare", label: "Snare สแนร์" },
-        { key: "hat",   label: "Hi-Hat ไฮแฮต" },
-      ];
       box.innerHTML = "";
-      rows.forEach(r => {
+      drumRows.forEach((r, rIdx) => {
         const rowEl = document.createElement("div");
         rowEl.className = "drum-seq-row";
         const lbl = document.createElement("div");
@@ -1312,15 +2137,18 @@
 
         for (let s = 0; s < 16; s++) {
           const btn = document.createElement("button");
-          const on = Boolean(drumSeq[r.key][s]);
-          btn.className = `d-step-btn ${r.key} ${on ? "on" : ""} ${s === (step % 16) ? "cur" : ""}`;
+          const on = Boolean(r.steps[s]);
+          btn.className = `d-step-btn ${r.styleCls} ${on ? "on" : ""} ${s === (step % 16) ? "cur" : ""}`;
           btn.dataset.dstep = s;
           btn.textContent = on ? "●" : (s + 1);
           btn.onclick = () => {
             saveUndoSnapshot();
-            drumSeq[r.key][s] = on ? 0 : 1;
+            drumRows[rIdx].steps[s] = on ? 0 : 1;
             renderDrumSequencer();
-            if (!on) triggerDrum(r.key === "hat" ? "hat" : r.key, 0.75 * vel);
+            if (!on) {
+              triggerDrum(r.drumType, 0.75 * vel);
+              triggerLaneMeter(7, Math.min(1, 0.75 * vel));
+            }
           };
           rowEl.appendChild(btn);
         }
@@ -1330,18 +2158,18 @@
 
     window.loadDrumPattern = (mode) => {
       saveUndoSnapshot();
-      if (mode === "clear") {
-        drumSeq.kick.fill(0);
-        drumSeq.snare.fill(0);
-        drumSeq.hat.fill(0);
-      } else if (mode === "molam") {
-        drumSeq.kick  = [1,0,0,1, 1,0,0,0, 1,0,1,0, 1,0,0,0];
-        drumSeq.snare = [0,0,1,0, 1,0,0,1, 0,0,1,0, 1,0,1,0];
-        drumSeq.hat   = [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1];
-      } else {
-        drumSeq.kick  = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0];
-        drumSeq.snare = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
-        drumSeq.hat   = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
+      drumRows.forEach(r => r.steps.fill(0));
+      if (mode === "molam") {
+        if (drumRows[0]) drumRows[0].steps = [1,0,0,1, 1,0,0,0, 1,0,1,0, 1,0,0,0];
+        if (drumRows[1]) drumRows[1].steps = [0,0,1,0, 1,0,0,1, 0,0,1,0, 1,0,1,0];
+        if (drumRows[2]) drumRows[2].steps = [1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1];
+        if (drumRows[3]) drumRows[3].steps = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,1,1,0];
+        if (drumRows[4]) drumRows[4].steps = [1,0,0,0, 0,0,0,0, 1,0,0,0, 0,0,0,0];
+        if (drumRows[5]) drumRows[5].steps = [0,0,0,0, 1,0,0,1, 0,0,0,0, 1,0,0,0];
+      } else if (mode === "basic") {
+        if (drumRows[0]) drumRows[0].steps = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0];
+        if (drumRows[1]) drumRows[1].steps = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+        if (drumRows[2]) drumRows[2].steps = [1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0];
       }
       renderDrumSequencer();
       setEditMsg(`อัปเดตจังหวะกลอง (${mode}) แล้ว`);
@@ -1356,6 +2184,7 @@
       undoSnapshot = {
         selectedLaneIdx,
         customTrackCounter,
+        customDrumCounter,
         lanesSnapshot: laneData.map(ln => ({
           icon: ln.icon,
           showIcon: Boolean(ln.showIcon),
@@ -1363,19 +2192,24 @@
           cls: ln.cls,
           label: ln.label,
           clip: [...ln.clip],
+          stepChords: ln.stepChords ? ln.stepChords.map(sc => sc ? { name: sc.name, freqs: [...sc.freqs] } : null) : null,
           freqs: ln.freqs ? [...ln.freqs] : [],
           vol: ln.vol,
+          mute: Boolean(ln.mute),
+          solo: Boolean(ln.solo),
           ampScale: ln.ampScale,
           tone: ln.tone,
           recKey: ln.recKey,
           wavIdx: ln.wavIdx,
           isExtra: Boolean(ln.isExtra),
         })),
-        drums: {
-          kick: [...drumSeq.kick],
-          snare: [...drumSeq.snare],
-          hat: [...drumSeq.hat],
-        },
+        drumsSnapshot: drumRows.map(r => ({
+          key: r.key,
+          label: r.label,
+          styleCls: r.styleCls,
+          drumType: r.drumType,
+          steps: [...r.steps],
+        })),
       };
       updateUndoUi();
     }
@@ -1391,8 +2225,12 @@
           cls: item.cls,
           label: item.label,
           clip: [...item.clip],
+          stepChords: item.stepChords ? item.stepChords.map(sc => sc ? { name: sc.name, freqs: [...sc.freqs] } : null) : null,
           freqs: [...item.freqs],
           vol: item.vol,
+          mute: Boolean(item.mute),
+          solo: Boolean(item.solo),
+          level: 0,
           ampScale: item.ampScale,
           tone: item.tone,
           recKey: item.recKey,
@@ -1400,12 +2238,15 @@
           isExtra: item.isExtra,
         });
       });
+      if (undoSnapshot.drumsSnapshot) {
+        drumRows.length = 0;
+        undoSnapshot.drumsSnapshot.forEach(r => drumRows.push({ ...r, steps: [...r.steps] }));
+      }
       customTrackCounter = undoSnapshot.customTrackCounter;
-      drumSeq.kick = [...undoSnapshot.drums.kick];
-      drumSeq.snare = [...undoSnapshot.drums.snare];
-      drumSeq.hat = [...undoSnapshot.drums.hat];
+      customDrumCounter = undoSnapshot.customDrumCounter || 1;
       selectedLaneIdx = Math.min(undoSnapshot.selectedLaneIdx, laneData.length - 1);
       syncTrackSelectOptions();
+      syncRecMixButtons();
       rangeStart = null;
       undoSnapshot = null;
       updateUndoUi();
@@ -1463,6 +2304,22 @@
       selectedLaneIdx = laneIdx;
       syncTrackSelectOptions();
 
+      if (laneIdx === 4 && dragMode === "paint" && chordPlaceMode === "cell" && activeChord) {
+        if (isInitialDown) {
+          const alreadyHasSame = laneData[4].clip[sIdx] && laneData[4].stepChords && laneData[4].stepChords[sIdx] && laneData[4].stepChords[sIdx].name === activeChord.name;
+          if (alreadyHasSame) {
+            saveUndoSnapshot();
+            laneData[4].clip[sIdx] = 0;
+            if (laneData[4].stepChords) laneData[4].stepChords[sIdx] = null;
+            renderLanes();
+            setEditMsg(`ลบคอร์ดช่อง ${sIdx + 1} แล้ว`);
+            return;
+          }
+          placeChordAtStep(activeChord, sIdx);
+        }
+        return;
+      }
+
       if (dragMode === "range") {
         if (!isInitialDown) return;
         if (rangeStart === null || rangeStart.lane !== laneIdx) {
@@ -1473,7 +2330,13 @@
           saveUndoSnapshot();
           const from = Math.min(rangeStart.step, sIdx);
           const to = Math.max(rangeStart.step, sIdx);
-          for (let k = from; k <= to; k++) laneData[laneIdx].clip[k] = 1;
+          for (let k = from; k <= to; k++) {
+            laneData[laneIdx].clip[k] = 1;
+            if (laneIdx === 4 && activeChord) {
+              if (!laneData[4].stepChords) laneData[4].stepChords = Array(16).fill(null);
+              laneData[4].stepChords[k] = { name: activeChord.name, freqs: [...activeChord.freqs] };
+            }
+          }
           rangeStart = null;
           renderLanes();
           setEditMsg(`เชื่อมแถบยาวช่อง ${from + 1} ถึง ${to + 1} แล้ว`);
@@ -1491,6 +2354,17 @@
         gestureUndoSaved = true;
       }
       laneData[laneIdx].clip[sIdx] = dragTargetVal;
+      if (laneIdx === 4) {
+        if (!laneData[4].stepChords) laneData[4].stepChords = Array(16).fill(null);
+        laneData[4].stepChords[sIdx] = dragTargetVal ? { name: activeChord.name, freqs: [...activeChord.freqs] } : null;
+      }
+      if (dragTargetVal === 1 && canPlayLane(laneIdx)) {
+        const ln = laneData[laneIdx];
+        if (ln.freqs && ln.freqs.length) {
+          playSynthVoice(ln.freqs, 0.22, (ln.ampScale || 0.05) * ln.vol, ln.tone || "synthPad");
+          triggerLaneMeter(laneIdx, Math.min(1, ln.vol * 0.85));
+        }
+      }
       renderLanes();
     }
 
@@ -1565,8 +2439,9 @@
       highEq.gain.setValueAtTime(highBoost * (silkyMode ? 0.7 : 1.0), now);
       highEq.Q.setValueAtTime(highBw, now);
 
+      const active = canPlayLane(8);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(Math.max(0.0001, audioTrackVol * 0.85), now + 0.03);
+      gain.gain.linearRampToValueAtTime(active ? Math.max(0.0001, audioTrackVol * 0.85) : 0.0001, now + 0.03);
 
       src.connect(dryGain);
       dryGain.connect(vocalNotch);
@@ -1688,43 +2563,27 @@
       }
     };
 
-    function canPlayRec(slot) {
-      const m = recMix[slot];
-      if (m.mute) return false;
-      const anySolo = Object.values(recMix).some(x => x.solo);
-      return anySolo ? m.solo : true;
-    }
-
-    window.toggleRecMute = (slot) => {
-      recMix[slot].mute = !recMix[slot].mute;
-      document.getElementById(`m-${slot}`).classList.toggle("m-active", recMix[slot].mute);
-    };
-
-    window.toggleRecSolo = (slot) => {
-      recMix[slot].solo = !recMix[slot].solo;
-      document.getElementById(`s-${slot}`).classList.toggle("s-active", recMix[slot].solo);
-    };
-
     window.clearRec = (slot) => {
       recordedBuffers[slot] = null;
       document.getElementById(`recInfo-${slot}`).textContent = "ล้างเสียงที่อัดแล้ว";
     };
 
-    function playRecBuffer(slot, durSec = 0.5, extraVol = 1.0) {
+    function playRecBuffer(slot, laneIdx, durSec = 0.5) {
       const buf = recordedBuffers[slot];
-      if (!buf || !canPlayRec(slot)) return;
+      if (!buf || !canPlayLane(laneIdx)) return;
       ensureAudio();
       const now = audioCtx.currentTime;
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = buf;
-      const finalVol = Math.max(0.0001, recMix[slot].vol * extraVol);
+      const finalVol = Math.max(0.0001, laneData[laneIdx].vol);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(finalVol, now + 0.02);
       src.connect(gain);
       gain.connect(masterBus || audioCtx.destination);
       const offset = ((step % 16) / 16) * buf.duration;
       src.start(now, offset, Math.min(durSec, Math.max(0.15, buf.duration - offset)));
+      triggerLaneMeter(laneIdx, Math.min(1, finalVol));
     }
 
     window.toggleOutputMode = () => {
@@ -1783,24 +2642,52 @@
       { name: "Em", freqs: [329.63, 392.00, 493.88] },
     ];
     const quickChordsEl = document.getElementById("quickChords");
+    const chordBtns = [];
+
+    function refreshChordBtnStates() {
+      chordBtns.forEach(({ btn, qc }) => {
+        btn.classList.toggle("armed", chordPlaceMode === "cell" && activeChord && activeChord.name === qc.name);
+      });
+    }
+
     quickChordList.forEach(qc => {
       const btn = document.createElement("button");
       btn.className = "chord-insert-btn";
       btn.textContent = `+ ${qc.name}`;
       btn.onclick = () => {
-        saveUndoSnapshot();
-        const chordLane = laneData[4];
-        chordLane.label = `Chord ${qc.name}`;
-        chordLane.freqs = qc.freqs;
-        chordLane.icon = "🎸";
-        chordLane.clip.fill(1);
-        playSynthVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "synthPad");
-        renderLanes();
-        syncIconSelector();
-        setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
+        activeChord = { name: qc.name, freqs: [...qc.freqs] };
+        selectedLaneIdx = 4;
+        syncTrackSelectOptions();
+        refreshChordBtnStates();
+
+        if (chordPlaceMode === "full") {
+          saveUndoSnapshot();
+          const chordLane = laneData[4];
+          chordLane.label = qc.name;
+          chordLane.freqs = [...qc.freqs];
+          chordLane.stepChords = Array.from({ length: 16 }, () => ({ name: qc.name, freqs: [...qc.freqs] }));
+          chordLane.icon = "🎸";
+          chordLane.clip.fill(1);
+          if (canPlayLane(4)) {
+            playSynthVoice(qc.freqs, 0.5, 0.11 * vel * chordLane.vol, chordLane.tone || "synthPad");
+            triggerLaneMeter(4, Math.min(1, chordLane.vol * vel));
+          }
+          renderLanes();
+          syncIconSelector();
+          setEditMsg(`วางคอร์ด ${qc.name} ยาวทั้งแทร็ก`);
+        } else {
+          if (canPlayLane(4)) {
+            playSynthVoice(qc.freqs, 0.35, 0.11 * vel * (laneData[4].vol || 0.8), laneData[4].tone || "synthPad");
+            triggerLaneMeter(4, Math.min(1, (laneData[4].vol || 0.8) * vel));
+          }
+          renderLanes();
+          setEditMsg(`เลือกคอร์ด ${qc.name} แล้ว — จิ้มช่องบนแทร็ก CHORDS เพื่อวางทีละช่อง`);
+        }
       };
+      chordBtns.push({ btn, qc });
       quickChordsEl.appendChild(btn);
     });
+    refreshChordBtnStates();
 
     document.getElementById("audioFileInput").onchange = async (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1832,7 +2719,7 @@
     };
 
     const ruler = document.getElementById("ruler");
-    ruler.innerHTML = "<div style='padding-left:8px; font-weight:700;'>Track • Icon • Vol</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 1}</div>`).join("");
+    ruler.innerHTML = "<div style='padding-left:8px; font-weight:700;'>Track • Level • Vol</div>" + Array.from({ length: 16 }, (_, i) => `<div style="text-align:center;">${i + 1}</div>`).join("");
 
     const lanesEl = document.getElementById("lanes");
     function renderLanes() {
@@ -1841,7 +2728,7 @@
         const row = document.createElement("div");
         row.className = "t-lane";
         const hdr = document.createElement("div");
-        hdr.className = `lane-hdr ${idx === selectedLaneIdx ? "selected" : ""}`;
+        hdr.className = `lane-hdr ${idx === selectedLaneIdx ? "selected" : ""} ${!canPlayLane(idx) ? "muted-lane" : ""}`;
 
         const chkLabel = document.createElement("label");
         chkLabel.className = "icon-chk-wrap";
@@ -1867,7 +2754,38 @@
 
         const topLine = document.createElement("div");
         topLine.className = "lane-top-line";
-        topLine.innerHTML = `<span class="lane-title-txt">${ln.name}</span><span id="laneVolPct-${idx}" style="font-size:9px; color:#4ade80;">${Math.round(ln.vol * 100)}%</span>`;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "lane-title-txt";
+        titleSpan.textContent = ln.name;
+
+        const msWrap = document.createElement("div");
+        msWrap.className = "lane-ms-btns";
+
+        const mBtn = document.createElement("button");
+        mBtn.className = `mini-ms-btn ${ln.mute ? "m-active" : ""}`;
+        mBtn.textContent = "M";
+        mBtn.title = "ปิดเสียงแทร็กนี้";
+        mBtn.onpointerdown = (ev) => ev.stopPropagation();
+        mBtn.onclick = (ev) => { ev.stopPropagation(); toggleLaneMute(idx); };
+
+        const sBtn = document.createElement("button");
+        sBtn.className = `mini-ms-btn ${ln.solo ? "s-active" : ""}`;
+        sBtn.textContent = "S";
+        sBtn.title = "ฟังเดี่ยวแทร็กนี้";
+        sBtn.onpointerdown = (ev) => ev.stopPropagation();
+        sBtn.onclick = (ev) => { ev.stopPropagation(); toggleLaneSolo(idx); };
+
+        const pctSpan = document.createElement("span");
+        pctSpan.id = `laneVolPct-${idx}`;
+        pctSpan.style.cssText = "font-size:9px; color:#4ade80; min-width:26px; text-align:right;";
+        pctSpan.textContent = `${Math.round(ln.vol * 100)}%`;
+
+        msWrap.appendChild(mBtn);
+        msWrap.appendChild(sBtn);
+        msWrap.appendChild(pctSpan);
+        topLine.appendChild(titleSpan);
+        topLine.appendChild(msWrap);
 
         const volLine = document.createElement("div");
         volLine.className = "lane-vol-line";
@@ -1881,18 +2799,37 @@
         volInp.oninput = (ev) => {
           setTrackVolume(idx, Number(ev.target.value) / 100);
         };
+        volLine.appendChild(volInp);
+
+        const meterRow = document.createElement("div");
+        meterRow.className = "lane-meter-row";
+        const vuTrack = document.createElement("div");
+        vuTrack.className = "vu-track";
+        const vuFill = document.createElement("div");
+        vuFill.className = "vu-fill";
+        vuFill.id = `vuFill-${idx}`;
+        vuFill.style.width = `${Math.round((ln.level || 0) * 100)}%`;
+        vuTrack.appendChild(vuFill);
+
+        const vuDb = document.createElement("span");
+        vuDb.className = "vu-db-txt";
+        vuDb.id = `vuDb-${idx}`;
+        vuDb.textContent = (ln.level || 0) > 0.01 ? formatLevelDb(ln.level) : "-∞";
+
+        meterRow.appendChild(vuTrack);
+        meterRow.appendChild(vuDb);
 
         hdr.onclick = () => {
           selectedLaneIdx = idx;
           syncTrackSelectOptions();
           rangeStart = null;
           renderLanes();
-          setEditMsg(`เลือกแทร็ก ${ln.name} แล้ว — กด "ยาวทั้งแทร็ก" ได้เลย`);
+          setEditMsg(`เลือกแทร็ก ${ln.name} แล้ว`);
         };
 
-        volLine.appendChild(volInp);
         metaCol.appendChild(topLine);
         metaCol.appendChild(volLine);
+        metaCol.appendChild(meterRow);
         hdr.appendChild(chkLabel);
 
         if (ln.showIcon) {
@@ -1912,21 +2849,31 @@
           const nextOn = s < 15 && Boolean(ln.clip[s + 1]);
           const isAnchor = rangeStart && rangeStart.lane === idx && rangeStart.step === s;
 
+          const cellChordName = (idx === 4 && ln.stepChords && ln.stepChords[s]) ? ln.stepChords[s].name : null;
+          const prevChordName = (idx === 4 && s > 0 && ln.stepChords && ln.stepChords[s - 1]) ? ln.stepChords[s - 1].name : null;
+          const samePrev = idx === 4 ? (prevOn && cellChordName === prevChordName) : prevOn;
+
           let edgeCls = "";
           if (isOn) {
-            if (!prevOn && !nextOn) edgeCls = "clip-single";
-            else if (!prevOn && nextOn) edgeCls = "clip-start";
-            else if (prevOn && !nextOn) edgeCls = "clip-end";
+            if (!samePrev && !nextOn) edgeCls = "clip-single";
+            else if (!samePrev && nextOn) edgeCls = "clip-start";
+            else if (samePrev && !nextOn) edgeCls = "clip-end";
           }
 
           b.className = `clip-cell ${ln.cls} ${isOn ? "on " + edgeCls : ""} ${isAnchor ? "range-anchor" : ""}`;
           b.dataset.lane = idx;
           b.dataset.step = s;
-          b.textContent = (!prevOn && isOn) ? ln.label : "•";
+          if (idx === 4) {
+            b.textContent = isOn ? (cellChordName || ln.label) : "•";
+          } else {
+            b.textContent = (!prevOn && isOn) ? ln.label : "•";
+          }
 
           b.onpointerdown = (e) => {
             e.preventDefault();
-            if (dragMode !== "range") isDraggingClip = true;
+            if (dragMode !== "range" && !(idx === 4 && dragMode === "paint" && chordPlaceMode === "cell")) {
+              isDraggingClip = true;
+            }
             handleCellTapOrDrag(idx, s, true);
           };
 
@@ -1946,9 +2893,19 @@
     window.loadBeatPreset = (mode) => {
       saveUndoSnapshot();
       if (mode === "clear") {
-        laneData.forEach(l => l.clip.fill(0));
+        laneData.forEach(l => {
+          l.clip.fill(0);
+          if (l.stepChords) l.stepChords.fill(null);
+        });
       } else {
-        laneData.forEach(l => l.clip.fill(1));
+        laneData.forEach(l => {
+          l.clip.fill(1);
+          if (l.stepChords) {
+            for (let k = 0; k < 16; k++) {
+              if (!l.stepChords[k]) l.stepChords[k] = { name: activeChord.name, freqs: [...activeChord.freqs] };
+            }
+          }
+        });
       }
       renderLanes();
       setEditMsg(mode === "clear" ? "ล้างคลิปทั้งหมดแล้ว (กด ย้อนกลับ เพื่อคืนค่า)" : "ตั้งค่าแถวยาวทั้งบีทแล้ว");
@@ -1967,6 +2924,7 @@
       el.onpointerdown = () => {
         el.classList.add("hit");
         playSynthVoice([k.f], 0.35, 0.12 * vel, "synthPad");
+        triggerLaneMeter(selectedLaneIdx, Math.min(1, vel * 0.85));
         setTimeout(() => el.classList.remove("hit"), 120);
       };
       bottomKeys.appendChild(el);
@@ -1997,6 +2955,7 @@
       el.onpointerdown = () => {
         el.classList.add("hit");
         playSynthVoice(c.freqs, 0.45, 0.11 * vel, "synthPad");
+        triggerLaneMeter(4, Math.min(1, vel * 0.9));
         setTimeout(() => el.classList.remove("hit"), 130);
       };
       (c.minor ? minorRow : majorRow).appendChild(el);
@@ -2008,7 +2967,7 @@
       { name: "Snare 1", cls: "p-blue", type: "snare" },
       { name: "Ride", cls: "p-blue", type: "hat" },
       { name: "Hi-Hat 2", cls: "p-blue", type: "hat" },
-      { name: "Tom High", cls: "p-blue", type: "snare" },
+      { name: "Tom High", cls: "p-blue", type: "tom" },
       { name: "Hi-Hat Open", cls: "p-blue", type: "hatOpen" },
       { name: "Cowbell", cls: "p-blue", type: "cow" },
       { name: "Kick 1", cls: "p-pink", type: "kick" },
@@ -2024,6 +2983,7 @@
       el.onpointerdown = () => {
         el.classList.add("hit");
         triggerDrum(p.type, 0.85 * vel);
+        triggerLaneMeter(7, Math.min(1, 0.85 * vel));
         setTimeout(() => el.classList.remove("hit"), 120);
       };
       drumPads.appendChild(el);
@@ -2049,6 +3009,13 @@
         gain.gain.setValueAtTime(0.0001, now);
         gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.18 * gainScale), now + 0.008);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+      } else if (type === "tom") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(165, now);
+        osc.frequency.exponentialRampToValueAtTime(72, now + 0.15);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.22 * gainScale), now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
       } else if (type === "bass") {
         osc.type = "sine";
         osc.frequency.setValueAtTime(65.41, now);
@@ -2111,28 +3078,41 @@
       triggerMetronome(s);
       for (let i = 0; i <= 4; i++) {
         const ln = laneData[i];
-        if (ln && ln.clip[s]) {
-          playSynthVoice(ln.freqs, 0.28, ln.ampScale * ln.vol, ln.tone || "synthPad");
+        if (ln && ln.clip[s] && canPlayLane(i)) {
+          const stepFreqs = (i === 4 && ln.stepChords && ln.stepChords[s]) ? ln.stepChords[s].freqs : ln.freqs;
+          playSynthVoice(stepFreqs, 0.28, ln.ampScale * ln.vol, ln.tone || "synthPad");
+          triggerLaneMeter(i, Math.min(1, ln.vol * (0.78 + vel * 0.22)));
         }
       }
-      if (laneData[5] && laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 0.5, laneData[5].vol);
-      if (laneData[6] && laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 0.5, laneData[6].vol);
-      if (laneData[7] && laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 0.5, laneData[7].vol);
+      if (laneData[5] && laneData[5].clip[s] && recordedBuffers.khaen) playRecBuffer("khaen", 5, 0.5);
+      if (laneData[6] && laneData[6].clip[s] && recordedBuffers.vocal) playRecBuffer("vocal", 6, 0.5);
+      if (laneData[7] && laneData[7].clip[s] && recordedBuffers.drums) playRecBuffer("drums", 7, 0.5);
 
       if (laneData[9] && laneData[9].clip[s]) triggerWavStep(0, 0.45);
       if (laneData[10] && laneData[10].clip[s]) triggerWavStep(1, 0.45);
 
       for (let i = 11; i < laneData.length; i++) {
         const extraLn = laneData[i];
-        if (extraLn && extraLn.clip[s] && extraLn.freqs && extraLn.freqs.length) {
+        if (extraLn && extraLn.clip[s] && extraLn.freqs && extraLn.freqs.length && canPlayLane(i)) {
           playSynthVoice(extraLn.freqs, 0.28, (extraLn.ampScale || 0.05) * extraLn.vol, extraLn.tone || "synthPad");
+          triggerLaneMeter(i, Math.min(1, extraLn.vol * (0.78 + vel * 0.22)));
         }
       }
 
-      const drumVolScale = (laneData[7] ? laneData[7].vol : 1) * vel;
-      if (drumSeq.kick[s]) triggerDrum("kick", drumVolScale);
-      if (drumSeq.snare[s]) triggerDrum("snare", drumVolScale);
-      if (drumSeq.hat[s]) triggerDrum("hat", drumVolScale);
+      if (canPlayLane(7)) {
+        const drumVolScale = (laneData[7] ? laneData[7].vol : 1) * vel;
+        let hitPeak = 0;
+        drumRows.forEach(r => {
+          if (r.steps[s]) {
+            triggerDrum(r.drumType, drumVolScale);
+            const peakByType = r.drumType === "kick" ? 0.95 : (r.drumType === "tom" || r.drumType === "snare" ? 0.80 : 0.62);
+            hitPeak = Math.max(hitPeak, peakByType);
+          }
+        });
+        if (hitPeak > 0) {
+          triggerLaneMeter(7, Math.min(1, hitPeak * (laneData[7] ? laneData[7].vol : 1)));
+        }
+      }
     }
 
     function startPlayback() {
@@ -2159,6 +3139,7 @@
       stopContinuousAudio();
       stopWavLoop(0);
       stopWavLoop(1);
+      laneData.forEach((ln, idx) => { ln.level = 0; updateMeterDom(idx); });
       updatePlayUi(false);
       markStep(0);
     }
@@ -2170,6 +3151,7 @@
       btn.onclick = stopPlayback;
     });
 
+    setZoomLevel(1);
     syncTrackSelectOptions();
     renderDrumSequencer();
     renderLanes();
@@ -2177,6 +3159,7 @@
     updateVocalCutUi();
     updateMetronomeUi();
     updateUndoUi();
+    startMeterDecayLoop();
   </script>
 </body>
   </html>
